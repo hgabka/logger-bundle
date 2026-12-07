@@ -12,8 +12,6 @@ class ColumnLogListener
 
     /**
      * ColumnLogListener constructor.
-     *
-     * @param ColumnLogger $columnLogger
      */
     public function __construct(ColumnLogger $columnLogger)
     {

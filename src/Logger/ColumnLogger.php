@@ -25,8 +25,6 @@ class ColumnLogger extends AbstractLogger
      * ColumnLogger constructor.
      *
      * @param ManagerRegistry       $doctrine
-     * @param TokenStorageInterface $tokenStorage
-     * @param string                $ident
      */
     public function __construct(
         protected Registry $doctrine,
@@ -45,12 +43,7 @@ class ColumnLogger extends AbstractLogger
     /**
      * Egy model mezőinek változásának logolása.
      *
-     * @param $obj
      * @param string        $action     LogColumnPeer::MOD_TYPE_* konstansok
-     * @param EntityManager $em
-     * @param array         $changeData
-     *
-     * @return array
      */
     public function logColumns(LoggableEntityInterface $obj, string $action, EntityManager $em, ?array $changeData = null): array
     {

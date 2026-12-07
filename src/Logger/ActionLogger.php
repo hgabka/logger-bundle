@@ -24,20 +24,11 @@ class ActionLogger extends AbstractLogger
 {
     /**
      * A start()-al elkezdett log.
-     *
-     * @var LogAction
      */
     protected ?LogAction $startedObj = null;
 
     /**
      * ColumnLogger constructor.
-     *
-     * @param Registry              $doctrine
-     * @param TokenStorageInterface $tokenStorage
-     * @param TranslatorInterface   $translator
-     * @param RequestStack          $requestStack
-     * @param string                $ident
-     * @param string                $catalog
      */
     public function __construct(protected Registry $doctrine, protected TokenStorageInterface $tokenStorage, protected TranslatorInterface $translator, protected RequestStack $requestStack, protected AuthorizationCheckerInterface $authChecker, protected bool $debug, protected string $ident, protected string $catalog, protected string $enabled)
     {
@@ -46,14 +37,13 @@ class ActionLogger extends AbstractLogger
     /**
      * Egy esemény kezdetének logolása.
      *
-     * @param string       $type
      * @param array|string $i18nParamsOrMessage String esetén ez lesz a szöveg
      * @param null|mixed   $extraParameters
      * @param null|mixed   $object
      *
      * @return ActionLogger
      */
-    public function start($type, $i18nParamsOrMessage = null, $object = null, $extraParameters = null)
+    public function start(?string $type, $i18nParamsOrMessage = null, $object = null, $extraParameters = null)
     {
         if (!$this->isLoggingEnabled()) {
             return;
@@ -125,7 +115,6 @@ class ActionLogger extends AbstractLogger
     /**
      * Egy esemény azonnali logolása.
      *
-     * @param string       $type
      * @param array|string $i18nParamsOrMessage String esetén ez lesz a szöveg
      * @param int          $priority            sfLogger konstansok
      * @param null|mixed   $extraParameters
@@ -133,7 +122,7 @@ class ActionLogger extends AbstractLogger
      *
      * @return ActionLogger
      */
-    public function log($type, $i18nParamsOrMessage = null, $object = null, $priority = null, $extraParameters = null): static
+    public function log(?string $type, $i18nParamsOrMessage = null, $object = null, $priority = null, $extraParameters = null): static
     {
         $this->logAction(LogActionEvent::EVENT_LOG, $type, $i18nParamsOrMessage, $object, $priority, $extraParameters);
 
@@ -143,8 +132,6 @@ class ActionLogger extends AbstractLogger
     /**
      * Logolás meghívás.
      *
-     * @param string     $kind
-     * @param string     $type
      * @param array      $i18nParamsOrMessage
      * @param int        $priority            sfLogger konstansok
      * @param null|mixed $extraParameters
@@ -152,7 +139,7 @@ class ActionLogger extends AbstractLogger
      *
      * @return null|LogAction
      */
-    protected function logAction($kind, $type, $i18nParamsOrMessage = [], $object = null, $priority = null, $extraParameters = null)
+    protected function logAction(string $kind, ?string $type, $i18nParamsOrMessage = [], $object = null, $priority = null, $extraParameters = null)
     {
         if (!$this->isLoggingEnabled()) {
             return;

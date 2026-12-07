@@ -12,8 +12,6 @@ class ActionLogSubscriber implements EventSubscriberInterface
 
     /**
      * ActionLogSubscriber constructor.
-     *
-     * @param ActionLogger $logger
      */
     public function __construct(ActionLogger $logger)
     {

@@ -113,19 +113,11 @@ class LogColumn
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getIdent(): ?string
     {
         return $this->ident;
     }
 
-    /**
-     * @param string $ident
-     *
-     * @return LogColumn
-     */
     public function setIdent(?string $ident): self
     {
         $this->ident = $ident;
@@ -133,19 +125,11 @@ class LogColumn
         return $this;
     }
 
-    /**
-     * @return int
-     */
     public function getUserId(): ?int
     {
         return $this->userId;
     }
 
-    /**
-     * @param int $userId
-     *
-     * @return LogColumn
-     */
     public function setUserId(?int $userId): self
     {
         $this->userId = $userId;
@@ -153,19 +137,11 @@ class LogColumn
         return $this;
     }
 
-    /**
-     * @return int
-     */
     public function getOriginalUserId(): ?int
     {
         return $this->originalUserId;
     }
 
-    /**
-     * @param int $originalUserId
-     *
-     * @return LogColumn
-     */
     public function setOriginalUserId(?int $originalUserId): self
     {
         $this->originalUserId = $originalUserId;
@@ -197,19 +173,11 @@ class LogColumn
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getUsername(): ?string
     {
         return $this->username;
     }
 
-    /**
-     * @param string $username
-     *
-     * @return LogColumn
-     */
     public function setUsername(?string $username): self
     {
         $this->username = $username;
@@ -217,19 +185,11 @@ class LogColumn
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getOriginalUsername(): ?string
     {
         return $this->originalUsername;
     }
 
-    /**
-     * @param string $originalUsername
-     *
-     * @return LogColumn
-     */
     public function setOriginalUsername(?string $originalUsername): self
     {
         $this->originalUsername = $originalUsername;
@@ -237,19 +197,11 @@ class LogColumn
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getTable(): ?string
     {
         return $this->table;
     }
 
-    /**
-     * @param string $table
-     *
-     * @return LogColumn
-     */
     public function setTable(?string $table): self
     {
         $this->table = $table;
@@ -257,19 +209,11 @@ class LogColumn
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getClass(): ?string
     {
         return $this->class;
     }
 
-    /**
-     * @param string $class
-     *
-     * @return LogColumn
-     */
     public function setClass(?string $class): self
     {
         $this->class = $class;
@@ -277,19 +221,11 @@ class LogColumn
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getColumn(): ?string
     {
         return $this->column;
     }
 
-    /**
-     * @param string $column
-     *
-     * @return LogColumn
-     */
     public function setColumn(?string $column): self
     {
         $this->column = $column;
@@ -297,19 +233,11 @@ class LogColumn
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getField(): ?string
     {
         return $this->field;
     }
 
-    /**
-     * @param string $field
-     *
-     * @return LogColumn
-     */
     public function setField(?string $field): self
     {
         $this->field = $field;
@@ -317,19 +245,11 @@ class LogColumn
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getForeignId(): ?string
     {
         return $this->foreignId;
     }
 
-    /**
-     * @param string $foreignId
-     *
-     * @return LogColumn
-     */
     public function setForeignId(?string $foreignId): self
     {
         $this->foreignId = $foreignId;
@@ -337,19 +257,11 @@ class LogColumn
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getOldValue(): ?string
     {
         return $this->oldValue;
     }
 
-    /**
-     * @param string $oldValue
-     *
-     * @return LogColumn
-     */
     public function setOldValue(?string $oldValue): self
     {
         $this->oldValue = $oldValue;
@@ -357,19 +269,11 @@ class LogColumn
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getNewValue(): ?string
     {
         return $this->newValue;
     }
 
-    /**
-     * @param string $newValue
-     *
-     * @return LogColumn
-     */
     public function setNewValue(?string $newValue): self
     {
         $this->newValue = $newValue;
@@ -377,19 +281,11 @@ class LogColumn
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getModType(): ?string
     {
         return $this->modType;
     }
 
-    /**
-     * @param string $modType
-     *
-     * @return LogColumn
-     */
     public function setModType(?string $modType): self
     {
         $this->modType = $modType;
@@ -397,19 +293,11 @@ class LogColumn
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getData(): ?string
     {
         return $this->data;
     }
 
-    /**
-     * @param string $data
-     *
-     * @return LogColumn
-     */
     public function setData(?string $data): self
     {
         $this->data = $data;
@@ -417,19 +305,11 @@ class LogColumn
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getSessionId(): ?string
     {
         return $this->sessionId;
     }
 
-    /**
-     * @param string $sessionId
-     *
-     * @return LogColumn
-     */
     public function setSessionId(?string $sessionId): self
     {
         $this->sessionId = $sessionId;
@@ -437,19 +317,11 @@ class LogColumn
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getController(): ?string
     {
         return $this->controller;
     }
 
-    /**
-     * @param string $controller
-     *
-     * @return LogColumn
-     */
     public function setController(?string $controller): self
     {
         $this->controller = $controller;
@@ -457,19 +329,11 @@ class LogColumn
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getRequestUri(): ?string
     {
         return $this->requestUri;
     }
 
-    /**
-     * @param string $requestUri
-     *
-     * @return LogColumn
-     */
     public function setRequestUri(?string $requestUri): self
     {
         $this->requestUri = $requestUri;
@@ -477,19 +341,11 @@ class LogColumn
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getClientIp(): ?string
     {
         return $this->clientIp;
     }
 
-    /**
-     * @param string $clientIp
-     *
-     * @return LogColumn
-     */
     public function setClientIp(?string $clientIp): self
     {
         $this->clientIp = $clientIp;
@@ -497,19 +353,11 @@ class LogColumn
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getUserAgent(): ?string
     {
         return $this->userAgent;
     }
 
-    /**
-     * @param string $userAgent
-     *
-     * @return LogColumn
-     */
     public function setUserAgent(?string $userAgent): self
     {
         $this->userAgent = $userAgent;
@@ -517,19 +365,11 @@ class LogColumn
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getPost(): ?string
     {
         return $this->post;
     }
 
-    /**
-     * @param string $post
-     *
-     * @return LogColumn
-     */
     public function setPost(?string $post): self
     {
         $this->post = $post;
@@ -537,19 +377,11 @@ class LogColumn
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getRequestAttributes(): ?string
     {
         return $this->requestAttributes;
     }
 
-    /**
-     * @param string $requestAttributes
-     *
-     * @return LogColumn
-     */
     public function setRequestAttributes(?string $requestAttributes): self
     {
         $this->requestAttributes = $requestAttributes;
@@ -557,19 +389,11 @@ class LogColumn
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getMethod(): ?string
     {
         return $this->method;
     }
 
-    /**
-     * @param string $method
-     *
-     * @return LogColumn
-     */
     public function setMethod(?string $method): self
     {
         $this->method = $method;
@@ -577,19 +401,11 @@ class LogColumn
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getNote(): ?string
     {
         return $this->note;
     }
 
-    /**
-     * @param string $note
-     *
-     * @return LogColumn
-     */
     public function setNote(?string $note): self
     {
         $this->note = $note;
@@ -597,19 +413,11 @@ class LogColumn
         return $this;
     }
 
-    /**
-     * @return DateTimeImmutable
-     */
     public function getCreatedAt(): ?DateTimeImmutable
     {
         return $this->createdAt;
     }
 
-    /**
-     * @param DateTimeImmutable $createdAt
-     *
-     * @return LogColumn
-     */
     public function setCreatedAt(?DateTimeImmutable $createdAt): self
     {
         $this->createdAt = $createdAt;
@@ -617,19 +425,11 @@ class LogColumn
         return $this;
     }
 
-    /**
-     * @return DateTimeImmutable
-     */
     public function getUpdatedAt(): ?DateTimeImmutable
     {
         return $this->updatedAt;
     }
 
-    /**
-     * @param DateTimeImmutable $updatedAt
-     *
-     * @return LogColumn
-     */
     public function setUpdatedAt(?DateTimeImmutable $updatedAt): self
     {
         $this->updatedAt = $updatedAt;

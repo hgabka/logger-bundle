@@ -27,20 +27,15 @@ class LogActionEvent extends Event
     /** @var object */
     protected $object;
 
-    /**
-     * @return string|null
-     */
     public function getType(): ?string
     {
         return $this->type;
     }
 
     /**
-     * @param string $type
-     *
      * @return LogActionEvent
      */
-    public function setType($type): static
+    public function setType(?string $type): static
     {
         $this->type = $type;
 
@@ -56,11 +51,9 @@ class LogActionEvent extends Event
     }
 
     /**
-     * @param array $parameters
-     *
      * @return LogActionEvent
      */
-    public function setParameters($parameters): static
+    public function setParameters(?array $parameters): static
     {
         $this->parameters = $parameters;
 
@@ -76,11 +69,9 @@ class LogActionEvent extends Event
     }
 
     /**
-     * @param string $priority
-     *
      * @return LogActionEvent
      */
-    public function setPriority($priority): static
+    public function setPriority(?string $priority): static
     {
         $this->priority = $priority;
 

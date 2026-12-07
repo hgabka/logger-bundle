@@ -116,19 +116,11 @@ class LogAction implements ObjectLogInterface
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getIdent(): ?string
     {
         return $this->ident;
     }
 
-    /**
-     * @param string $ident
-     *
-     * @return LogAction
-     */
     public function setIdent(?string $ident): self
     {
         $this->ident = $ident;
@@ -136,19 +128,11 @@ class LogAction implements ObjectLogInterface
         return $this;
     }
 
-    /**
-     * @return int
-     */
     public function getUserId(): ?int
     {
         return $this->userId;
     }
 
-    /**
-     * @param int $userId
-     *
-     * @return LogAction
-     */
     public function setUserId(?int $userId): self
     {
         $this->userId = $userId;
@@ -156,19 +140,11 @@ class LogAction implements ObjectLogInterface
         return $this;
     }
 
-    /**
-     * @return int
-     */
     public function getOriginalUserId(): ?int
     {
         return $this->originalUserId;
     }
 
-    /**
-     * @param int $originalUserId
-     *
-     * @return LogAction
-     */
     public function setOriginalUserId(?int $originalUserId): self
     {
         $this->originalUserId = $originalUserId;
@@ -200,19 +176,11 @@ class LogAction implements ObjectLogInterface
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getUsername(): ?string
     {
         return $this->username;
     }
 
-    /**
-     * @param string $username
-     *
-     * @return LogAction
-     */
     public function setUsername(?string $username): self
     {
         $this->username = $username;
@@ -220,19 +188,11 @@ class LogAction implements ObjectLogInterface
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getOriginalUsername(): ?string
     {
         return $this->originalUsername;
     }
 
-    /**
-     * @param string $originalUsername
-     *
-     * @return LogAction
-     */
     public function setOriginalUsername(?string $originalUsername): self
     {
         $this->originalUsername = $originalUsername;
@@ -240,19 +200,11 @@ class LogAction implements ObjectLogInterface
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getSessionId(): ?string
     {
         return $this->sessionId;
     }
 
-    /**
-     * @param string $sessionId
-     *
-     * @return LogAction
-     */
     public function setSessionId(?string $sessionId): self
     {
         $this->sessionId = $sessionId;
@@ -260,19 +212,11 @@ class LogAction implements ObjectLogInterface
         return $this;
     }
 
-    /**
-     * @return DateTimeImmutable
-     */
     public function getTime(): ?DateTimeImmutable
     {
         return $this->time;
     }
 
-    /**
-     * @param DateTimeImmutable $time
-     *
-     * @return LogAction
-     */
     public function setTime(?DateTimeImmutable $time): self
     {
         $this->time = $time;
@@ -280,19 +224,11 @@ class LogAction implements ObjectLogInterface
         return $this;
     }
 
-    /**
-     * @return DateTimeImmutable
-     */
     public function getEndTime(): ?DateTimeImmutable
     {
         return $this->endTime;
     }
 
-    /**
-     * @param DateTimeImmutable $endTime
-     *
-     * @return LogAction
-     */
     public function setEndTime(?DateTimeImmutable $endTime): self
     {
         $this->endTime = $endTime;
@@ -300,19 +236,11 @@ class LogAction implements ObjectLogInterface
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getController(): ?string
     {
         return $this->controller;
     }
 
-    /**
-     * @param string $controller
-     *
-     * @return LogAction
-     */
     public function setController(?string $controller): self
     {
         $this->controller = $controller;
@@ -320,19 +248,11 @@ class LogAction implements ObjectLogInterface
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getDescription(): ?string
     {
         return $this->description;
     }
 
-    /**
-     * @param string $description
-     *
-     * @return LogAction
-     */
     public function setDescription(?string $description): self
     {
         $this->description = $description;
@@ -340,19 +260,11 @@ class LogAction implements ObjectLogInterface
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getRequestUri(): ?string
     {
         return $this->requestUri;
     }
 
-    /**
-     * @param string $requestUri
-     *
-     * @return LogAction
-     */
     public function setRequestUri(?string $requestUri): self
     {
         $this->requestUri = $requestUri;
@@ -360,19 +272,11 @@ class LogAction implements ObjectLogInterface
         return $this;
     }
 
-    /**
-     * @return bool
-     */
     public function isSuccess(): ?bool
     {
         return $this->success;
     }
 
-    /**
-     * @param bool $success
-     *
-     * @return LogAction
-     */
     public function setSuccess(?bool $success): self
     {
         $this->success = $success;
@@ -380,19 +284,11 @@ class LogAction implements ObjectLogInterface
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getClientIp(): ?string
     {
         return $this->clientIp;
     }
 
-    /**
-     * @param string $clientIp
-     *
-     * @return LogAction
-     */
     public function setClientIp(?string $clientIp): self
     {
         $this->clientIp = $clientIp;
@@ -400,19 +296,11 @@ class LogAction implements ObjectLogInterface
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getUserAgent(): ?string
     {
         return $this->userAgent;
     }
 
-    /**
-     * @param string $userAgent
-     *
-     * @return LogAction
-     */
     public function setUserAgent(?string $userAgent): self
     {
         $this->userAgent = $userAgent;
@@ -420,19 +308,11 @@ class LogAction implements ObjectLogInterface
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getType(): ?string
     {
         return $this->type;
     }
 
-    /**
-     * @param string $type
-     *
-     * @return LogAction
-     */
     public function setType(?string $type): self
     {
         $this->type = $type;
@@ -440,19 +320,11 @@ class LogAction implements ObjectLogInterface
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getMethod(): ?string
     {
         return $this->method;
     }
 
-    /**
-     * @param string $method
-     *
-     * @return LogAction
-     */
     public function setMethod(?string $method): self
     {
         $this->method = $method;
@@ -460,19 +332,11 @@ class LogAction implements ObjectLogInterface
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getPost(): ?string
     {
         return $this->post;
     }
 
-    /**
-     * @param string $post
-     *
-     * @return LogAction
-     */
     public function setPost(?string $post): self
     {
         $this->post = $post;
@@ -480,19 +344,11 @@ class LogAction implements ObjectLogInterface
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getRequestAttributes(): ?string
     {
         return $this->requestAttributes;
     }
 
-    /**
-     * @param string $requestAttributes
-     *
-     * @return LogAction
-     */
     public function setRequestAttributes(?string $requestAttributes): self
     {
         $this->requestAttributes = $requestAttributes;
@@ -500,19 +356,11 @@ class LogAction implements ObjectLogInterface
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getTable(): ?string
     {
         return $this->table;
     }
 
-    /**
-     * @param string $table
-     *
-     * @return LogAction
-     */
     public function setTable(?string $table): self
     {
         $this->table = $table;
@@ -520,19 +368,11 @@ class LogAction implements ObjectLogInterface
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getClass(): ?string
     {
         return $this->class;
     }
 
-    /**
-     * @param string $class
-     *
-     * @return LogAction
-     */
     public function setClass(?string $class): self
     {
         $this->class = $class;
@@ -540,19 +380,11 @@ class LogAction implements ObjectLogInterface
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getForeignId(): ?string
     {
         return $this->foreignId;
     }
 
-    /**
-     * @param string $foreignId
-     *
-     * @return LogAction
-     */
     public function setForeignId(?string $foreignId): self
     {
         $this->foreignId = $foreignId;
@@ -560,19 +392,11 @@ class LogAction implements ObjectLogInterface
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getExtraParameters(): ?string
     {
         return $this->extraParameters;
     }
 
-    /**
-     * @param string $extraParameters
-     *
-     * @return LogAction
-     */
     public function setExtraParameters(?string $extraParameters): self
     {
         $this->extraParameters = $extraParameters;
@@ -580,19 +404,11 @@ class LogAction implements ObjectLogInterface
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getPriority(): ?string
     {
         return $this->priority;
     }
 
-    /**
-     * @param string $priority
-     *
-     * @return LogAction
-     */
     public function setPriority(?string $priority): self
     {
         $this->priority = $priority;
@@ -600,19 +416,11 @@ class LogAction implements ObjectLogInterface
         return $this;
     }
 
-    /**
-     * @return DateTimeImmutable
-     */
     public function getCreatedAt(): ?DateTimeImmutable
     {
         return $this->createdAt;
     }
 
-    /**
-     * @param DateTimeImmutable $createdAt
-     *
-     * @return LogAction
-     */
     public function setCreatedAt(?DateTimeImmutable $createdAt): self
     {
         $this->createdAt = $createdAt;
@@ -620,19 +428,11 @@ class LogAction implements ObjectLogInterface
         return $this;
     }
 
-    /**
-     * @return DateTimeImmutable
-     */
     public function getUpdatedAt(): DateTimeImmutable
     {
         return $this->updatedAt;
     }
 
-    /**
-     * @param DateTimeImmutable $updatedAt
-     *
-     * @return LogAction
-     */
     public function setUpdatedAt(DateTimeImmutable $updatedAt): self
     {
         $this->updatedAt = $updatedAt;
