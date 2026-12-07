@@ -7,12 +7,7 @@ use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 
 class ExceptionListener
 {
-    protected ExceptionNotifier $notifier;
-
-    public function __construct(ExceptionNotifier $notifier)
-    {
-        $this->notifier = $notifier;
-    }
+    public function __construct(protected ExceptionNotifier $notifier) {}
 
     public function onKernelException(ExceptionEvent $event): void
     {
