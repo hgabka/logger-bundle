@@ -104,7 +104,7 @@ class ExceptionNotifier
         return $this->isMailSendingEnabled() || $this->isLoggingEnabled();
     }
 
-    public function trigger($exception)
+    public function trigger($exception): void
     {
         $error404 = $exception instanceof NotFoundHttpException;
 
@@ -181,7 +181,7 @@ class ExceptionNotifier
         }
     }
 
-    public function sendWarningMail(string $message, string $body, ?string $subject = null)
+    public function sendWarningMail(string $message, string $body, ?string $subject = null): void
     {
         $mailer = $this->mailer;
         $width = 1200;
@@ -317,7 +317,7 @@ class ExceptionNotifier
         $this->sendWarningMail($message, $body);
     }
 
-    protected function getTraceArray($exception)
+    protected function getTraceArray($exception): array
     {
         if (!$exception instanceof Throwable) {
             return [];
