@@ -12,6 +12,10 @@ use Symfony\Component\PropertyAccess\PropertyAccess;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\SwitchUserToken;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Throwable;
+
+use function is_array;
+use function is_object;
 
 class AbstractLogger
 {
@@ -47,7 +51,7 @@ class AbstractLogger
     {
         try {
             return $this->requestStack->getSession();
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             return null;
         }
     }
@@ -76,19 +80,19 @@ class AbstractLogger
         $accessor = PropertyAccess::createPropertyAccessor();
 
         return [
-            static::OPT_USER => $user && \is_object($user) ? $user->getId() : null,
-            static::OPT_USER_OBJECT => $user && \is_object($user) ? $user : null,
-            static::OPT_ORIGINAL_USER => $originalUser && \is_object($originalUser) ? $originalUser->getId() : null,
-            static::OPT_ORIGINAL_USER_OBJECT => $originalUser && \is_object($originalUser) ? $originalUser : null,
-            static::OPT_USER_CLASS => $user && \is_object($user) ? $this->getRealClass($user) : null,
-            static::OPT_ORIGINAL_USER_CLASS => $originalUser && \is_object($originalUser) ? $this->getRealClass($originalUser) : null,
+            static::OPT_USER => $user && is_object($user) ? $user->getId() : null,
+            static::OPT_USER_OBJECT => $user && is_object($user) ? $user : null,
+            static::OPT_ORIGINAL_USER => $originalUser && is_object($originalUser) ? $originalUser->getId() : null,
+            static::OPT_ORIGINAL_USER_OBJECT => $originalUser && is_object($originalUser) ? $originalUser : null,
+            static::OPT_USER_CLASS => $user && is_object($user) ? $this->getRealClass($user) : null,
+            static::OPT_ORIGINAL_USER_CLASS => $originalUser && is_object($originalUser) ? $this->getRealClass($originalUser) : null,
             static::OPT_USER_AGENT => $request ? $request->headers->get('User-Agent') : null,
             static::OPT_IP => $request ? $request->getClientIp() : null,
             static::OPT_URL => $request ? $request->getRequestUri() : null,
             static::OPT_SESSION => $session ? $session : null,
             static::OPT_ACTION => $request ? $request->attributes->get('_controller') : null,
-            static::OPT_USERNAME => $user && \is_object($user) ? $user->getUserIdentifier() : null,
-            static::OPT_ORIGINAL_USERNAME => $originalUser && \is_object($originalUser) ? $originalUser->getUserIdentifier() : null,
+            static::OPT_USERNAME => $user && is_object($user) ? $user->getUserIdentifier() : null,
+            static::OPT_ORIGINAL_USERNAME => $originalUser && is_object($originalUser) ? $originalUser->getUserIdentifier() : null,
         ];
     }
 
@@ -103,8 +107,8 @@ class AbstractLogger
     protected function getEntityData($object): array
     {
         $em = $this->doctrine->getManager();
-        if (\is_object($object)) {
-            $metaData = $em->getClassMetadata(\get_class($object));
+        if (is_object($object)) {
+            $metaData = $em->getClassMetadata($object::class);
             $objClass = $metaData->getName();
 
             $fk = null;
@@ -115,7 +119,7 @@ class AbstractLogger
                 $wrapped = AbstractWrapper::wrap($object, $em);
                 $fk = $wrapped->getIdentifier(false);
 
-                if (\is_array($fk)) {
+                if (is_array($fk)) {
                     $fk = implode('#', $fk);
                 }
 

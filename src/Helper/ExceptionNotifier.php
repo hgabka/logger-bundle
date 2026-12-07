@@ -4,14 +4,10 @@ namespace Hgabka\LoggerBundle\Helper;
 
 use Doctrine\Bundle\DoctrineBundle\Registry;
 use Doctrine\ORM\EntityManagerInterface;
-use function get_class;
 use Hgabka\LoggerBundle\Entity\Notify;
 use Hgabka\LoggerBundle\Entity\NotifyCall;
 use Hgabka\LoggerBundle\Logger\ExceptionLogger;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
-use function in_array;
-use function is_array;
-use function is_object;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -21,10 +17,14 @@ use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Throwable;
 
+use function in_array;
+use function is_array;
+use function is_object;
+
 class ExceptionNotifier
 {
     protected ?array $config = null;
-    
+
     /**
      * ExceptionNotifier constructor.
      */
@@ -34,7 +34,7 @@ class ExceptionNotifier
         protected RequestStack $requestStack,
         protected ExceptionLogger $logger,
         protected HgabkaUtils $hgabkaUtils,
-        protected bool $isDebug
+        protected bool $isDebug,
     ) {
     }
 
@@ -125,7 +125,7 @@ class ExceptionNotifier
         $controller = $this->getMasterRequest() && $this->getMasterRequest()->attributes ? $this->getMasterRequest()->attributes->get('_controller') : '';
 
         $sfNotify->setController(TextTruncator::scrub($controller));
-        $sfNotify->setExceptionClass(get_class($exception));
+        $sfNotify->setExceptionClass($exception::class);
         $sfNotify->setMessage(TextTruncator::scrub($exception instanceof Throwable ? $exception->getMessage() : '404 error'));
         $sfNotify->setTraces(TextTruncator::scrub($exception instanceof Throwable ? $exception->getTraceAsString() : ''));
         $sfNotify->setRedirectUrl(TextTruncator::scrub(@$_SERVER['REDIRECT_URL'] ? $_SERVER['REDIRECT_URL'] : ''));
@@ -241,7 +241,7 @@ class ExceptionNotifier
         return in_array($logTypeConfig, ['both', $kind], true);
     }
 
-    protected function log($exception)
+    protected function log($exception): void
     {
         if (!$this->isLoggingEnabled()) {
             return;
@@ -254,7 +254,7 @@ class ExceptionNotifier
         $message .= 'File: ' . $exception->getFile() . "\n";
         $message .= 'Line: ' . $exception->getLine() . "\n";
         $message .= 'Code: ' . $exception->getCode() . "\n";
-        $message .= 'Class: ' . get_class($exception) . "\n\n";
+        $message .= 'Class: ' . $exception::class . "\n\n";
         $message .= 'Details: ' . "\n";
         $message .= '- controller: ' . ($controller ?? '') . "\n";
         $message .= '- redirect URL: ' . (@$_SERVER['REDIRECT_URL'] ? $_SERVER['REDIRECT_URL'] : '') . "\n";
@@ -282,7 +282,7 @@ class ExceptionNotifier
         $body .= 'File: ' . $exception->getFile() . '<br />';
         $body .= 'Line: ' . $exception->getLine() . '<br />';
         $body .= 'Code: ' . $exception->getCode() . '<br />';
-        $body .= 'Class: ' . get_class($exception) . '<br /><br />';
+        $body .= 'Class: ' . $exception::class . '<br /><br />';
         $body .= ($exception instanceof Throwable ? '<ul><li>' . implode('</li><li>', $this->getTraceArray($exception)) . '</li></ul>' : '') . '<br>';
         $body .= ('Controller: ' . $controller . '<br>');
 
@@ -327,7 +327,7 @@ class ExceptionNotifier
         }
         /** @var EntityManagerInterface $em */
         $em = $this->doctrine->getManager();
-        $md = $em->getClassMetadata(get_class($entity));
+        $md = $em->getClassMetadata($entity::class);
 
         $result = [];
         if ($md) {

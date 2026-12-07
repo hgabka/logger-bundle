@@ -4,9 +4,13 @@ namespace Hgabka\LoggerBundle\Traits;
 
 use Hgabka\LoggerBundle\Event\LogActionEvent;
 use Monolog\Logger;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Service\Attribute\Required;
+
+use function is_string;
+
+use const JSON_UNESCAPED_UNICODE;
 
 trait LoggableTrait
 {
@@ -20,7 +24,7 @@ trait LoggableTrait
 
     protected function logStart($type, $params = [], $object = null, $priority = null, $extraParameters = null): void
     {
-        $priority = $priority ?? Logger::getLevelName(Logger::INFO);
+        $priority ??= Logger::getLevelName(Logger::INFO);
 
         $event = new LogActionEvent();
         $event
@@ -76,12 +80,12 @@ trait LoggableTrait
         if ($extraParameters) {
             if ($extraParameters instanceof FormInterface) {
                 $extraParameters = ['errors' => (string) $extraParameters->getErrors(true, false)];
-            } elseif (\is_string($extraParameters)) {
+            } elseif (is_string($extraParameters)) {
                 $extraParameters = ['errors' => $extraParameters];
             }
 
-            if (!\is_string($extraParameters)) {
-                $extraParameters = json_encode($extraParameters, \JSON_UNESCAPED_UNICODE);
+            if (!is_string($extraParameters)) {
+                $extraParameters = json_encode($extraParameters, JSON_UNESCAPED_UNICODE);
             }
             $event->setExtraParameters($extraParameters);
         }
