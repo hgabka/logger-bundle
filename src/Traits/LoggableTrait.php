@@ -10,10 +10,7 @@ use Symfony\Contracts\Service\Attribute\Required;
 
 trait LoggableTrait
 {
-    /**
-     * @var EventDispatcherInterface
-     */
-    protected $dispatcher;
+    protected ?EventDispatcherInterface $dispatcher = null;
 
     #[Required]
     public function setDispatcher(EventDispatcherInterface $dispatcher)

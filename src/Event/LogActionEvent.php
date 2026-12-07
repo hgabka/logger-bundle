@@ -12,17 +12,14 @@ class LogActionEvent extends Event
     public const EVENT_LOG = 'hgabka_logger.log_log';
     public const EVENT_FORM = 'hgabka_logger.log_form';
 
-    /** @var string */
-    protected $type;
+    protected ?string $type = null;
 
-    /** @var array */
-    protected $parameters;
+    protected ?array $parameters = null;
 
     /** @var array|\Traversable */
     protected $extraParameters;
 
-    /** @var string */
-    protected $priority;
+    protected ?string $priority = null;
 
     /** @var object */
     protected $object;
