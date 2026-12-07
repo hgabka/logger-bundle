@@ -2,15 +2,23 @@
 
 namespace Hgabka\LoggerBundle\Logger;
 
-use Hgabka\LoggerBundle\Helper\TextTruncator;
+use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Registry;
 use Hgabka\LoggerBundle\Entity\LogAction;
 use Hgabka\LoggerBundle\Event\LogActionEvent;
+use Hgabka\LoggerBundle\Helper\TextTruncator;
+use LogicException;
 use Monolog\Logger;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+
+use function is_array;
+use function is_object;
+use function is_string;
+
+use const JSON_UNESCAPED_UNICODE;
 
 class ActionLogger extends AbstractLogger
 {
@@ -74,7 +82,7 @@ class ActionLogger extends AbstractLogger
         }
 
         if (null === $this->startedObj) {
-            throw new \LogicException('Az update() meghivasa elott meg kell hivni a start()-ot');
+            throw new LogicException('Az update() meghivasa elott meg kell hivni a start()-ot');
         }
 
         if (null === $i18nParamsOrMessage) {
@@ -105,7 +113,7 @@ class ActionLogger extends AbstractLogger
         }
 
         if (null === $this->startedObj) {
-            throw new \LogicException('A done() meghivasa elott meg kell hivni a start()-ot');
+            throw new LogicException('A done() meghivasa elott meg kell hivni a start()-ot');
         }
 
         $this->logAction(LogActionEvent::EVENT_DONE, null);
@@ -157,8 +165,8 @@ class ActionLogger extends AbstractLogger
         $priority = $priority ?: Logger::getLevelName(Logger::INFO);
         $context = $this->getContextOptions();
 
-        if (\is_array($extraParameters) || \is_object($extraParameters)) {
-            $extraParameters = json_encode($extraParameters, \JSON_UNESCAPED_UNICODE);
+        if (is_array($extraParameters) || is_object($extraParameters)) {
+            $extraParameters = json_encode($extraParameters, JSON_UNESCAPED_UNICODE);
         }
 
         if ($context[static::OPT_ORIGINAL_USER]) {
@@ -180,7 +188,7 @@ class ActionLogger extends AbstractLogger
                     $obj = new LogAction();
                     $obj
                         ->setIdent($this->ident)
-                        ->setTime(new \DateTimeImmutable())
+                        ->setTime(new DateTimeImmutable())
                         ->setType($type)
                         ->setPriority($priority)
                         ->setPost($request ? TextTruncator::truncate(json_encode($request->request->all())) : null)
@@ -215,7 +223,7 @@ class ActionLogger extends AbstractLogger
                     $this->setObject($obj, $object);
                 }
 
-                if (\is_string($i18nParamsOrMessage)) {
+                if (is_string($i18nParamsOrMessage)) {
                     $obj->setDescription($i18nParamsOrMessage);
                 } else {
                     if (LogActionEvent::EVENT_UPDATE === $kind && null === $i18nParamsOrMessage) {
@@ -230,7 +238,7 @@ class ActionLogger extends AbstractLogger
             case LogActionEvent::EVENT_DONE:
                 if ($this->startedObj) {
                     $this->startedObj
-                        ->setEndTime(new \DateTimeImmutable())
+                        ->setEndTime(new DateTimeImmutable())
                         ->setSuccess($this->startedObj->getPriority() !== Logger::getLevelName(Logger::ERROR))
                     ;
                     $em->persist($this->startedObj);
@@ -240,7 +248,7 @@ class ActionLogger extends AbstractLogger
 
                 break;
             default:
-                throw new \LogicException('Érvénytelen log fajta: ' . $kind);
+                throw new LogicException('Érvénytelen log fajta: ' . $kind);
         }
 
         if ($obj) {

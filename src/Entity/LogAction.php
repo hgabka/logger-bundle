@@ -2,6 +2,7 @@
 
 namespace Hgabka\LoggerBundle\Entity;
 
+use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Gedmo\Mapping\Annotation as Gedmo;
@@ -45,10 +46,10 @@ class LogAction implements ObjectLogInterface
     protected ?string $sessionId = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, name: 'time', nullable: true)]
-    protected ?\DateTimeImmutable $time = null;
+    protected ?DateTimeImmutable $time = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, name: 'end_time', nullable: true)]
-    protected ?\DateTimeImmutable $endTime = null;
+    protected ?DateTimeImmutable $endTime = null;
 
     #[ORM\Column(type: Types::STRING, name: 'controller', nullable: true)]
     protected ?string $controller = null;
@@ -97,11 +98,11 @@ class LogAction implements ObjectLogInterface
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, name: 'created_at')]
     #[Gedmo\Timestampable(on: 'create')]
-    protected ?\DateTimeImmutable $createdAt = null;
+    protected ?DateTimeImmutable $createdAt = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, name: 'updated_at')]
     #[Gedmo\Timestampable(on: 'update')]
-    protected ?\DateTimeImmutable $updatedAt = null;
+    protected ?DateTimeImmutable $updatedAt = null;
 
     public function getId(): ?int
     {
@@ -260,19 +261,19 @@ class LogAction implements ObjectLogInterface
     }
 
     /**
-     * @return \DateTimeImmutable
+     * @return DateTimeImmutable
      */
-    public function getTime(): ?\DateTimeImmutable
+    public function getTime(): ?DateTimeImmutable
     {
         return $this->time;
     }
 
     /**
-     * @param \DateTimeImmutable $time
+     * @param DateTimeImmutable $time
      *
      * @return LogAction
      */
-    public function setTime(?\DateTimeImmutable $time): self
+    public function setTime(?DateTimeImmutable $time): self
     {
         $this->time = $time;
 
@@ -280,19 +281,19 @@ class LogAction implements ObjectLogInterface
     }
 
     /**
-     * @return \DateTimeImmutable
+     * @return DateTimeImmutable
      */
-    public function getEndTime(): ?\DateTimeImmutable
+    public function getEndTime(): ?DateTimeImmutable
     {
         return $this->endTime;
     }
 
     /**
-     * @param \DateTimeImmutable $endTime
+     * @param DateTimeImmutable $endTime
      *
      * @return LogAction
      */
-    public function setEndTime(?\DateTimeImmutable $endTime): self
+    public function setEndTime(?DateTimeImmutable $endTime): self
     {
         $this->endTime = $endTime;
 
@@ -600,19 +601,19 @@ class LogAction implements ObjectLogInterface
     }
 
     /**
-     * @return \DateTimeImmutable
+     * @return DateTimeImmutable
      */
-    public function getCreatedAt(): ?\DateTimeImmutable
+    public function getCreatedAt(): ?DateTimeImmutable
     {
         return $this->createdAt;
     }
 
     /**
-     * @param \DateTimeImmutable $createdAt
+     * @param DateTimeImmutable $createdAt
      *
      * @return LogAction
      */
-    public function setCreatedAt(?\DateTimeImmutable $createdAt): self
+    public function setCreatedAt(?DateTimeImmutable $createdAt): self
     {
         $this->createdAt = $createdAt;
 
@@ -620,19 +621,19 @@ class LogAction implements ObjectLogInterface
     }
 
     /**
-     * @return \DateTimeImmutable
+     * @return DateTimeImmutable
      */
-    public function getUpdatedAt(): \DateTimeImmutable
+    public function getUpdatedAt(): DateTimeImmutable
     {
         return $this->updatedAt;
     }
 
     /**
-     * @param \DateTimeImmutable $updatedAt
+     * @param DateTimeImmutable $updatedAt
      *
      * @return LogAction
      */
-    public function setUpdatedAt(\DateTimeImmutable $updatedAt): self
+    public function setUpdatedAt(DateTimeImmutable $updatedAt): self
     {
         $this->updatedAt = $updatedAt;
 
