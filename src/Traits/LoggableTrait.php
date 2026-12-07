@@ -4,8 +4,8 @@ namespace Hgabka\LoggerBundle\Traits;
 
 use Hgabka\LoggerBundle\Event\LogActionEvent;
 use Monolog\Logger;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Service\Attribute\Required;
 
 trait LoggableTrait
