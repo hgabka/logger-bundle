@@ -8,15 +8,10 @@ use Hgabka\LoggerBundle\Logger\ColumnLogger;
 
 class ColumnLogListener
 {
-    protected ColumnLogger $columnLogger;
-
     /**
      * ColumnLogListener constructor.
      */
-    public function __construct(ColumnLogger $columnLogger)
-    {
-        $this->columnLogger = $columnLogger;
-    }
+    public function __construct(protected ColumnLogger $columnLogger) {}
 
     public function onFlush(OnFlushEventArgs $eventArgs): void
     {

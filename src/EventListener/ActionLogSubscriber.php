@@ -8,15 +8,10 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 class ActionLogSubscriber implements EventSubscriberInterface
 {
-    protected ActionLogger $logger;
-
     /**
      * ActionLogSubscriber constructor.
      */
-    public function __construct(ActionLogger $logger)
-    {
-        $this->logger = $logger;
-    }
+    public function __construct(protected ActionLogger $logger) {}
 
     public static function getSubscribedEvents(): array
     {

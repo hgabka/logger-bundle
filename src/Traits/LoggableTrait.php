@@ -10,18 +10,15 @@ use Symfony\Contracts\Service\Attribute\Required;
 
 trait LoggableTrait
 {
-    /**
-     * @var EventDispatcherInterface
-     */
-    protected $dispatcher;
+    protected ?EventDispatcherInterface $dispatcher = null;
 
     #[Required]
-    public function setDispatcher(EventDispatcherInterface $dispatcher)
+    public function setDispatcher(EventDispatcherInterface $dispatcher): void
     {
         $this->dispatcher = $dispatcher;
     }
 
-    protected function logStart($type, $params = [], $object = null, $priority = null, $extraParameters = null)
+    protected function logStart($type, $params = [], $object = null, $priority = null, $extraParameters = null): void
     {
         $priority = $priority ?? Logger::getLevelName(Logger::INFO);
 
@@ -39,14 +36,14 @@ trait LoggableTrait
         $this->dispatcher->dispatch($event, LogActionEvent::EVENT_START);
     }
 
-    protected function logDone()
+    protected function logDone(): void
     {
         $event = new LogActionEvent();
 
         $this->dispatcher->dispatch($event, LogActionEvent::EVENT_DONE);
     }
 
-    protected function logUpdate($params = null, $object = null, $priority = null, $extraParameters = null)
+    protected function logUpdate($params = null, $object = null, $priority = null, $extraParameters = null): void
     {
         $event = new LogActionEvent();
         $event->setParameters($params);
@@ -63,13 +60,13 @@ trait LoggableTrait
         $this->dispatcher->dispatch($event, LogActionEvent::EVENT_UPDATE);
     }
 
-    protected function logFormErrors($type, $params, FormInterface $form, $object = null)
+    protected function logFormErrors($type, $params, FormInterface $form, $object = null): void
     {
         $this->logStart($type, $params, $object, Logger::ERROR);
         $this->logError($object, $form);
     }
 
-    protected function logError($object = null, $extraParameters = null)
+    protected function logError($object = null, $extraParameters = null): void
     {
         $event = new LogActionEvent();
         $event
@@ -96,7 +93,7 @@ trait LoggableTrait
         $this->dispatcher->dispatch($event, LogActionEvent::EVENT_UPDATE);
     }
 
-    protected function actionLog($type, $params = [], $object = null, $priority = null, $extraParameters = null)
+    protected function actionLog($type, $params = [], $object = null, $priority = null, $extraParameters = null): void
     {
         $this->logStart($type, $params, $object, $priority, $extraParameters);
         $this->logDone();

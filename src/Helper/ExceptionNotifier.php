@@ -266,7 +266,7 @@ class ExceptionNotifier
         $this->logger->getLogger()->info($message);
     }
 
-    protected function sendMail($exception)
+    protected function sendMail($exception): void
     {
         if (!$this->isMailSendingEnabled()) {
             return;
