@@ -92,13 +92,13 @@ class LogColumn
     #[ORM\Column(type: Types::TEXT, name: 'note', nullable: true)]
     protected ?string $note = null;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE, name: 'created_at')]
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, name: 'created_at')]
     #[Gedmo\Timestampable(on: 'create')]
-    protected ?\DateTime $createdAt = null;
+    protected ?\DateTimeImmutable $createdAt = null;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE, name: 'updated_at')]
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, name: 'updated_at')]
     #[Gedmo\Timestampable(on: 'update')]
-    protected ?\DateTime $updatedAt = null;
+    protected ?\DateTimeImmutable $updatedAt = null;
 
     public function getId(): ?int
     {
@@ -597,19 +597,19 @@ class LogColumn
     }
 
     /**
-     * @return \DateTime
+     * @return \DateTimeImmutable
      */
-    public function getCreatedAt(): ?\DateTime
+    public function getCreatedAt(): ?\DateTimeImmutable
     {
         return $this->createdAt;
     }
 
     /**
-     * @param \DateTime $createdAt
+     * @param \DateTimeImmutable $createdAt
      *
      * @return LogColumn
      */
-    public function setCreatedAt(?\DateTime $createdAt): self
+    public function setCreatedAt(?\DateTimeImmutable $createdAt): self
     {
         $this->createdAt = $createdAt;
 
@@ -617,19 +617,19 @@ class LogColumn
     }
 
     /**
-     * @return \DateTime
+     * @return \DateTimeImmutable
      */
-    public function getUpdatedAt(): ?\DateTime
+    public function getUpdatedAt(): ?\DateTimeImmutable
     {
         return $this->updatedAt;
     }
 
     /**
-     * @param \DateTime $updatedAt
+     * @param \DateTimeImmutable $updatedAt
      *
      * @return LogColumn
      */
-    public function setUpdatedAt(?\DateTime $updatedAt): self
+    public function setUpdatedAt(?\DateTimeImmutable $updatedAt): self
     {
         $this->updatedAt = $updatedAt;
 

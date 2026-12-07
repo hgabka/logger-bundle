@@ -180,7 +180,7 @@ class ActionLogger extends AbstractLogger
                     $obj = new LogAction();
                     $obj
                         ->setIdent($this->ident)
-                        ->setTime(new \DateTime())
+                        ->setTime(new \DateTimeImmutable())
                         ->setType($type)
                         ->setPriority($priority)
                         ->setPost($request ? TextTruncator::truncate(json_encode($request->request->all())) : null)
@@ -230,7 +230,7 @@ class ActionLogger extends AbstractLogger
             case LogActionEvent::EVENT_DONE:
                 if ($this->startedObj) {
                     $this->startedObj
-                        ->setEndTime(new \DateTime())
+                        ->setEndTime(new \DateTimeImmutable())
                         ->setSuccess($this->startedObj->getPriority() !== Logger::getLevelName(Logger::ERROR))
                     ;
                     $em->persist($this->startedObj);

@@ -22,13 +22,13 @@ class NotifyCall
     #[ORM\Column(type: Types::TEXT, name: '`server`', nullable: true)]
     protected ?string $server = null;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE, name: 'created_at')]
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, name: 'created_at')]
     #[Gedmo\Timestampable(on: 'create')]
-    protected ?\DateTime $createdAt = null;
+    protected ?\DateTimeImmutable $createdAt = null;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE, name: 'updated_at')]
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, name: 'updated_at')]
     #[Gedmo\Timestampable(on: 'update')]
-    protected ?\DateTime $updatedAt = null;
+    protected ?\DateTimeImmutable $updatedAt = null;
 
     public function getId(): ?int
     {
@@ -42,7 +42,7 @@ class NotifyCall
         return $this;
     }
 
-    public function setCreatedAt(?\DateTime $createdAt): self
+    public function setCreatedAt(?\DateTimeImmutable $createdAt): self
     {
         $this->createdAt = $createdAt;
 
@@ -73,19 +73,19 @@ class NotifyCall
         return $this;
     }
 
-    public function getCreatedAt(): ?\DateTime
+    public function getCreatedAt(): ?\DateTimeImmutable
     {
         return $this->createdAt;
     }
 
-    public function setUpdatedAt(?\DateTime $updatedAt): self
+    public function setUpdatedAt(?\DateTimeImmutable $updatedAt): self
     {
         $this->updatedAt = $updatedAt;
 
         return $this;
     }
 
-    public function getUpdatedAt(): ?\DateTime
+    public function getUpdatedAt(): ?\DateTimeImmutable
     {
         return $this->updatedAt;
     }
