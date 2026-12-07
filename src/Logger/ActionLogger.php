@@ -133,7 +133,7 @@ class ActionLogger extends AbstractLogger
      *
      * @return ActionLogger
      */
-    public function log($type, $i18nParamsOrMessage = null, $object = null, $priority = null, $extraParameters = null)
+    public function log($type, $i18nParamsOrMessage = null, $object = null, $priority = null, $extraParameters = null): static
     {
         $this->logAction(LogActionEvent::EVENT_LOG, $type, $i18nParamsOrMessage, $object, $priority, $extraParameters);
 

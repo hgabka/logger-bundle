@@ -33,7 +33,7 @@ class ExceptionLogger
      *
      * @return ExceptionLogger
      */
-    public function setLogger($logger)
+    public function setLogger($logger): static
     {
         $this->logger = $logger;
 
