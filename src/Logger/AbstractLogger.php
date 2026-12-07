@@ -54,8 +54,6 @@ class AbstractLogger
 
     /**
      * Kontextus információk, minden ami globálisan elérhető.
-     *
-     * @return array
      */
     protected function getContextOptions(): array
     {

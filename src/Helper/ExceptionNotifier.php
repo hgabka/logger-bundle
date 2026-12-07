@@ -27,12 +27,6 @@ class ExceptionNotifier
     
     /**
      * ExceptionNotifier constructor.
-     *
-     * @param Registry        $doctrine
-     * @param MailerInterface $mailer
-     * @param RequestStack    $requestStack
-     * @param ExceptionLogger $logger
-     * @param bool            $isDebug
      */
     public function __construct(
         protected Registry $doctrine,
@@ -44,11 +38,6 @@ class ExceptionNotifier
     ) {
     }
 
-    /**
-     * @param array $config
-     *
-     * @return ExceptionNotifier
-     */
     public function setConfig(array $config): self
     {
         $this->config = $config;

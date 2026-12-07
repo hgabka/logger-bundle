@@ -20,17 +20,12 @@ class ExceptionLogger
         }
     }
 
-    /**
-     * @return LoggerInterface
-     */
     public function getLogger(): LoggerInterface
     {
         return $this->logger;
     }
 
     /**
-     * @param LoggerInterface $logger
-     *
      * @return ExceptionLogger
      */
     public function setLogger(?LoggerInterface $logger): static

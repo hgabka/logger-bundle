@@ -99,19 +99,11 @@ class Notify
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getController(): ?string
     {
         return $this->controller;
     }
 
-    /**
-     * @param string $controller
-     *
-     * @return Notify
-     */
     public function setController(?string $controller): self
     {
         $this->controller = $controller;
@@ -119,19 +111,11 @@ class Notify
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getExceptionClass(): ?string
     {
         return $this->exceptionClass;
     }
 
-    /**
-     * @param string $exceptionClass
-     *
-     * @return Notify
-     */
     public function setExceptionClass(?string $exceptionClass): self
     {
         $this->exceptionClass = $exceptionClass;
@@ -139,19 +123,11 @@ class Notify
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getMessage(): ?string
     {
         return $this->message;
     }
 
-    /**
-     * @param string $message
-     *
-     * @return Notify
-     */
     public function setMessage(?string $message): self
     {
         $this->message = $message;
@@ -159,19 +135,11 @@ class Notify
         return $this;
     }
 
-    /**
-     * @return int
-     */
     public function getCode(): ?int
     {
         return $this->code;
     }
 
-    /**
-     * @param int $code
-     *
-     * @return Notify
-     */
     public function setCode(?int $code): self
     {
         $this->code = $code;
@@ -179,19 +147,11 @@ class Notify
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getFile(): ?string
     {
         return $this->file;
     }
 
-    /**
-     * @param string $file
-     *
-     * @return Notify
-     */
     public function setFile(?string $file): self
     {
         $this->file = $file;
@@ -199,19 +159,11 @@ class Notify
         return $this;
     }
 
-    /**
-     * @return int
-     */
     public function getLine(): ?int
     {
         return $this->line;
     }
 
-    /**
-     * @param int $line
-     *
-     * @return Notify
-     */
     public function setLine(?int $line): self
     {
         $this->line = $line;
@@ -219,19 +171,11 @@ class Notify
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getTraces(): ?string
     {
         return $this->traces;
     }
 
-    /**
-     * @param string $traces
-     *
-     * @return Notify
-     */
     public function setTraces(?string $traces): self
     {
         $this->traces = $traces;
@@ -239,19 +183,11 @@ class Notify
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getRedirectUrl(): ?string
     {
         return $this->redirectUrl;
     }
 
-    /**
-     * @param string $redirectUrl
-     *
-     * @return Notify
-     */
     public function setRedirectUrl(?string $redirectUrl): self
     {
         $this->redirectUrl = $redirectUrl;
@@ -259,19 +195,11 @@ class Notify
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getRequestUri(): ?string
     {
         return $this->requestUri;
     }
 
-    /**
-     * @param string $requestUri
-     *
-     * @return Notify
-     */
     public function setRequestUri(?string $requestUri): self
     {
         $this->requestUri = $requestUri;
@@ -279,19 +207,11 @@ class Notify
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getPost(): ?string
     {
         return $this->post;
     }
 
-    /**
-     * @param string $post
-     *
-     * @return Notify
-     */
     public function setPost(?string $post): self
     {
         $this->post = $post;
@@ -299,19 +219,11 @@ class Notify
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getRequest(): ?string
     {
         return $this->request;
     }
 
-    /**
-     * @param string $request
-     *
-     * @return Notify
-     */
     public function setRequest(?string $request): self
     {
         $this->request = $request;
@@ -319,19 +231,11 @@ class Notify
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getParams(): ?string
     {
         return $this->params;
     }
 
-    /**
-     * @param string $params
-     *
-     * @return Notify
-     */
     public function setParams(?string $params): self
     {
         $this->params = $params;
@@ -339,19 +243,11 @@ class Notify
         return $this;
     }
 
-    /**
-     * @return int
-     */
     public function getCallNumber(): ?int
     {
         return $this->callNumber;
     }
 
-    /**
-     * @param int $callNumber
-     *
-     * @return Notify
-     */
     public function setCallNumber(?int $callNumber): self
     {
         $this->callNumber = $callNumber;
@@ -359,19 +255,11 @@ class Notify
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getHash(): ?string
     {
         return $this->hash;
     }
 
-    /**
-     * @param string $hash
-     *
-     * @return Notify
-     */
     public function setHash(?string $hash): self
     {
         $this->hash = $hash;
@@ -389,8 +277,6 @@ class Notify
 
     /**
      * @param string $sendAgain
-     *
-     * @return Notify
      */
     public function setSendAgain(bool|string|null $sendAgain): self
     {
@@ -409,8 +295,6 @@ class Notify
 
     /**
      * @param ArrayCollection|NotifyCall[] $calls
-     *
-     * @return Notify
      */
     public function setCalls(Collection|array|null $calls): self
     {
@@ -421,10 +305,6 @@ class Notify
 
     /**
      * Add call.
-     *
-     * @param NotifyCall $call
-     *
-     * @return Notify
      */
     public function addCall(NotifyCall $call): self
     {
@@ -439,8 +319,6 @@ class Notify
 
     /**
      * Remove call.
-     *
-     * @param NotifyCall $call
      */
     public function removeCall(NotifyCall $call): self
     {
@@ -451,8 +329,6 @@ class Notify
 
     /**
      * Sets createdAt.
-     *
-     * @param DateTimeImmutable $createdAt
      *
      * @return $this
      */
@@ -465,27 +341,17 @@ class Notify
 
     /**
      * Returns createdAt.
-     *
-     * @return DateTimeImmutable
      */
     public function getCreatedAt(): ?DateTimeImmutable
     {
         return $this->createdAt;
     }
 
-    /**
-     * @return string
-     */
     public function getServerName(): ?string
     {
         return $this->serverName;
     }
 
-    /**
-     * @param string $serverName
-     *
-     * @return Notify
-     */
     public function setServerName(?string $serverName): self
     {
         $this->serverName = $serverName;
@@ -495,8 +361,6 @@ class Notify
 
     /**
      * Sets updatedAt.
-     *
-     * @param DateTimeImmutable $updatedAt
      *
      * @return $this
      */
@@ -509,8 +373,6 @@ class Notify
 
     /**
      * Returns updatedAt.
-     *
-     * @return DateTimeImmutable
      */
     public function getUpdatedAt(): ?DateTimeImmutable
     {
