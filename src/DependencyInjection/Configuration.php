@@ -13,7 +13,9 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
  */
 class Configuration implements ConfigurationInterface
 {
-    public function __construct(private ContainerBuilder $container) {}
+    public function __construct(private ContainerBuilder $container)
+    {
+    }
 
     /**
      * {@inheritdoc}
@@ -52,7 +54,7 @@ class Configuration implements ConfigurationInterface
                                   ->addDefaultsIfNotSet()
                                   ->beforeNormalization()
                                       ->ifString()
-                                      ->then(function ($v) { return ['debug' => $v, 'prod' => $v]; })
+                                      ->then(static function ($v) { return ['debug' => $v, 'prod' => $v]; })
                                   ->end()
                                       ->children()
                                           ->enumNode('debug')->values(['file', 'database', 'both', 'none'])->defaultValue('none')->end()

@@ -11,7 +11,9 @@ class ColumnLogListener
     /**
      * ColumnLogListener constructor.
      */
-    public function __construct(protected ColumnLogger $columnLogger) {}
+    public function __construct(protected ColumnLogger $columnLogger)
+    {
+    }
 
     public function onFlush(OnFlushEventArgs $eventArgs): void
     {

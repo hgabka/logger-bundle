@@ -2,6 +2,11 @@
 
 namespace Hgabka\LoggerBundle\Helper;
 
+use function strlen;
+
+use const JSON_INVALID_UTF8_SUBSTITUTE;
+use const JSON_PARTIAL_OUTPUT_ON_ERROR;
+
 /**
  * A log mezok TEXT tipusuak (max 65535 bajt); STRICT sql_mode-ban a hosszabb ertek
  * "Data too long" hibat okozna (pl. base64 kepet tartalmazo POST), ezert csonkoljuk.
@@ -16,7 +21,7 @@ final class TextTruncator
             return null;
         }
 
-        return \strlen($str) > $max ? mb_strcut($str, 0, $max, 'UTF-8') : $str;
+        return strlen($str) > $max ? mb_strcut($str, 0, $max, 'UTF-8') : $str;
     }
 
     /**
@@ -37,6 +42,6 @@ final class TextTruncator
      */
     public static function json(mixed $value): string|false
     {
-        return json_encode($value, \JSON_INVALID_UTF8_SUBSTITUTE | \JSON_PARTIAL_OUTPUT_ON_ERROR);
+        return json_encode($value, JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR);
     }
 }

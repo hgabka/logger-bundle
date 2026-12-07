@@ -11,7 +11,9 @@ class ActionLogSubscriber implements EventSubscriberInterface
     /**
      * ActionLogSubscriber constructor.
      */
-    public function __construct(protected ActionLogger $logger) {}
+    public function __construct(protected ActionLogger $logger)
+    {
+    }
 
     public static function getSubscribedEvents(): array
     {

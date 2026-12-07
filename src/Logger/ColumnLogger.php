@@ -10,10 +10,14 @@ use Gedmo\Tool\Wrapper\AbstractWrapper;
 use Hgabka\LoggerBundle\Entity\LogColumn;
 use Hgabka\LoggerBundle\Helper\LoggableEntityInterface;
 use Hgabka\LoggerBundle\Helper\TextTruncator;
+use ReflectionClass;
+use Stringable;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+
+use const JSON_UNESCAPED_UNICODE;
 
 class ColumnLogger extends AbstractLogger
 {
@@ -24,7 +28,7 @@ class ColumnLogger extends AbstractLogger
     /**
      * ColumnLogger constructor.
      *
-     * @param ManagerRegistry       $doctrine
+     * @param ManagerRegistry $doctrine
      */
     public function __construct(
         protected Registry $doctrine,
@@ -36,14 +40,14 @@ class ColumnLogger extends AbstractLogger
         protected string $ident,
         protected string $catalog,
         protected string $enabled,
-        protected bool $logRequestData = true
+        protected bool $logRequestData = true,
     ) {
     }
 
     /**
      * Egy model mezőinek változásának logolása.
      *
-     * @param string        $action     LogColumnPeer::MOD_TYPE_* konstansok
+     * @param string $action LogColumnPeer::MOD_TYPE_* konstansok
      */
     public function logColumns(LoggableEntityInterface $obj, string $action, EntityManager $em, ?array $changeData = null): array
     {
@@ -85,7 +89,7 @@ class ColumnLogger extends AbstractLogger
                 ->setClass($objClass)
                 ->setForeignId($fk)
                 ->setModType($action)
-                ->setData(json_encode($entityData, \JSON_UNESCAPED_UNICODE))
+                ->setData(json_encode($entityData, JSON_UNESCAPED_UNICODE))
             ;
             $this->setLogFields($log);
             if ($originalUser && \is_object($originalUser)) {
@@ -112,7 +116,7 @@ class ColumnLogger extends AbstractLogger
                 $fieldName = $metaData->getColumnName($field);
                 $oldVal = self::MOD_TYPE_INSERT === $action ? null : $changeData[0];
                 $newVal = $changeData[1];
-                
+
                 try {
                     $mapping = $metaData->getFieldMapping($field);
                 } catch (MappingException $e) {
@@ -134,7 +138,7 @@ class ColumnLogger extends AbstractLogger
                     ->setOldValue($oldValue)
                     ->setNewValue($newValue)
                     ->setModType($action)
-                    ->setData(self::MOD_TYPE_INSERT === $action && empty($logs) ? json_encode($entityData, \JSON_UNESCAPED_UNICODE) : null)
+                    ->setData(self::MOD_TYPE_INSERT === $action && empty($logs) ? json_encode($entityData, JSON_UNESCAPED_UNICODE) : null)
                 ;
                 $this->setLogFields($log);
 
@@ -182,11 +186,11 @@ class ColumnLogger extends AbstractLogger
             $value = $value ? '1' : '0';
         } elseif (is_object($value) && method_exists($value, 'getId')) {
             // Entitás (akár Doctrine proxy): az azonosítója, a proxy belső állapotát nem érdemes serializálni
-            $value = (new \ReflectionClass($this->getRealClass($value)))->getShortName() . '#' . $value->getId();
-        } elseif ($value instanceof \Stringable) {
+            $value = (new ReflectionClass($this->getRealClass($value)))->getShortName() . '#' . $value->getId();
+        } elseif ($value instanceof Stringable) {
             $value = (string) $value;
         } elseif (is_array($value) || is_object($value)) {
-            $value = json_encode($value, \JSON_UNESCAPED_UNICODE);
+            $value = json_encode($value, JSON_UNESCAPED_UNICODE);
         }
 
         if ('boolean' === $type) {
