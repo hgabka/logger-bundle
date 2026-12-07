@@ -3,9 +3,9 @@
 namespace Hgabka\LoggerBundle\Controller;
 
 use Hgabka\LoggerBundle\Traits\LoggableTrait;
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 
-class LoggableController extends Controller
+class LoggableController extends AbstractController
 {
     use LoggableTrait;
 }
