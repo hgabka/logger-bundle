@@ -43,7 +43,7 @@ class ActionLogger extends AbstractLogger
      *
      * @return ActionLogger
      */
-    public function start(?string $type, $i18nParamsOrMessage = null, $object = null, $extraParameters = null): ?static
+    public function start(?string $type, array|string|null $i18nParamsOrMessage = null, $object = null, $extraParameters = null): ?static
     {
         if (!$this->isLoggingEnabled()) {
             return null;
@@ -65,7 +65,7 @@ class ActionLogger extends AbstractLogger
      *
      * @return ActionLogger
      */
-    public function update($i18nParamsOrMessage = null, $object = null, $priority = null, $extraParameters = null): ?static
+    public function update(array|string|null $i18nParamsOrMessage = null, $object = null, $priority = null, $extraParameters = null): ?static
     {
         if (!$this->isLoggingEnabled()) {
             return null;
@@ -122,7 +122,7 @@ class ActionLogger extends AbstractLogger
      *
      * @return ActionLogger
      */
-    public function log(?string $type, $i18nParamsOrMessage = null, $object = null, $priority = null, $extraParameters = null): static
+    public function log(?string $type, array|string|null $i18nParamsOrMessage = null, $object = null, $priority = null, $extraParameters = null): static
     {
         $this->logAction(LogActionEvent::EVENT_LOG, $type, $i18nParamsOrMessage, $object, $priority, $extraParameters);
 
