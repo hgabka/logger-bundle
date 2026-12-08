@@ -4,13 +4,14 @@ namespace Hgabka\LoggerBundle\Logger;
 
 use Monolog\Formatter\FormatterInterface;
 use Monolog\Handler\StreamHandler;
+use Monolog\Logger;
 use Psr\Log\LoggerInterface;
 
 class ExceptionLogger
 {
     protected ?LoggerInterface $logger = null;
 
-    public function __construct(LoggerInterface $logger, FormatterInterface $formatter, $path)
+    public function __construct(Logger $logger, FormatterInterface $formatter, ?string $path)
     {
         $this->logger = $logger;
         if (!empty($path)) {

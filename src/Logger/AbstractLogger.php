@@ -4,14 +4,16 @@ namespace Hgabka\LoggerBundle\Logger;
 
 use Doctrine\Bundle\DoctrineBundle\Registry;
 use Doctrine\Common\Util\ClassUtils;
+use Doctrine\ORM\EntityManagerInterface;
 use Gedmo\Tool\Wrapper\AbstractWrapper;
 use Hgabka\LoggerBundle\Entity\ObjectLogInterface;
+use LogicException;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
-use Symfony\Component\PropertyAccess\PropertyAccess;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\SwitchUserToken;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 use Throwable;
 
 use function is_array;
@@ -51,7 +53,7 @@ class AbstractLogger
     {
         try {
             return $this->requestStack->getSession();
-        } catch (Throwable $e) {
+        } catch (Throwable) {
             return null;
         }
     }
@@ -62,37 +64,28 @@ class AbstractLogger
     protected function getContextOptions(): array
     {
         $request = $this->requestStack->getCurrentRequest();
-        $user = $this->tokenStorage->getToken() ? $this->tokenStorage->getToken()->getUser() : null;
-        $originalUser = null;
         $token = $this->tokenStorage->getToken();
-        if ($token instanceof SwitchUserToken) {
-            $originalUser = $token->getOriginalToken()->getUser();
-        }
+        $user = $token?->getUser();
+        $originalUser = $token instanceof SwitchUserToken ? $token->getOriginalToken()->getUser() : null;
+
         $sessionObj = $this->getSession();
-
-        if ($sessionObj) {
-            $sessionObj->start();
-            $session = $sessionObj->getId();
-        } else {
-            $session = null;
-        }
-
-        $accessor = PropertyAccess::createPropertyAccessor();
+        $sessionObj?->start();
+        $session = $sessionObj?->getId();
 
         return [
-            static::OPT_USER => $user && is_object($user) ? $user->getId() : null,
-            static::OPT_USER_OBJECT => $user && is_object($user) ? $user : null,
-            static::OPT_ORIGINAL_USER => $originalUser && is_object($originalUser) ? $originalUser->getId() : null,
-            static::OPT_ORIGINAL_USER_OBJECT => $originalUser && is_object($originalUser) ? $originalUser : null,
-            static::OPT_USER_CLASS => $user && is_object($user) ? $this->getRealClass($user) : null,
-            static::OPT_ORIGINAL_USER_CLASS => $originalUser && is_object($originalUser) ? $this->getRealClass($originalUser) : null,
-            static::OPT_USER_AGENT => $request ? $request->headers->get('User-Agent') : null,
-            static::OPT_IP => $request ? $request->getClientIp() : null,
-            static::OPT_URL => $request ? $request->getRequestUri() : null,
-            static::OPT_SESSION => $session ? $session : null,
-            static::OPT_ACTION => $request ? $request->attributes->get('_controller') : null,
-            static::OPT_USERNAME => $user && is_object($user) ? $user->getUserIdentifier() : null,
-            static::OPT_ORIGINAL_USERNAME => $originalUser && is_object($originalUser) ? $originalUser->getUserIdentifier() : null,
+            static::OPT_USER => $this->getUserId($user),
+            static::OPT_USER_OBJECT => $user,
+            static::OPT_ORIGINAL_USER => $this->getUserId($originalUser),
+            static::OPT_ORIGINAL_USER_OBJECT => $originalUser,
+            static::OPT_USER_CLASS => $user ? $this->getRealClass($user) : null,
+            static::OPT_ORIGINAL_USER_CLASS => $originalUser ? $this->getRealClass($originalUser) : null,
+            static::OPT_USER_AGENT => $request?->headers->get('User-Agent'),
+            static::OPT_IP => $request?->getClientIp(),
+            static::OPT_URL => $request?->getRequestUri(),
+            static::OPT_SESSION => $session ?: null,
+            static::OPT_ACTION => $request?->attributes->get('_controller'),
+            static::OPT_USERNAME => $user?->getUserIdentifier(),
+            static::OPT_ORIGINAL_USERNAME => $originalUser?->getUserIdentifier(),
         ];
     }
 
@@ -106,26 +99,20 @@ class AbstractLogger
 
     protected function getEntityData($object): array
     {
-        $em = $this->doctrine->getManager();
+        $em = $this->getEntityManager();
         if (is_object($object)) {
             $metaData = $em->getClassMetadata($object::class);
             $objClass = $metaData->getName();
 
-            $fk = null;
-            $table = null;
+            $table = $metaData->getTableName();
+            $fk = AbstractWrapper::wrap($object, $em)->getIdentifier(false);
 
-            if ($metaData) {
-                $table = $metaData->getTableName();
-                $wrapped = AbstractWrapper::wrap($object, $em);
-                $fk = $wrapped->getIdentifier(false);
+            if (is_array($fk)) {
+                $fk = implode('#', $fk);
+            }
 
-                if (is_array($fk)) {
-                    $fk = implode('#', $fk);
-                }
-
-                if (empty($fk)) {
-                    $fk = null;
-                }
+            if (empty($fk)) {
+                $fk = null;
             }
         } else {
             $objClass = null;
@@ -158,5 +145,23 @@ class AbstractLogger
         }
 
         return in_array($logEnv, ['always', 'prod'], true);
+    }
+
+    /**
+     * The id of the user entity (the user interface itself has none: a user without an id method has no id in the log).
+     */
+    private function getUserId(?UserInterface $user): int|string|null
+    {
+        return null !== $user && method_exists($user, 'getId') ? $user->getId() : null;
+    }
+
+    private function getEntityManager(): EntityManagerInterface
+    {
+        $em = $this->doctrine->getManager();
+        if (!$em instanceof EntityManagerInterface) {
+            throw new LogicException('The logger needs the ORM entity manager');
+        }
+
+        return $em;
     }
 }

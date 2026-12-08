@@ -3,7 +3,6 @@
 namespace Hgabka\LoggerBundle\Event;
 
 use Symfony\Contracts\EventDispatcher\Event;
-use Traversable;
 
 class LogActionEvent extends Event
 {
@@ -17,13 +16,11 @@ class LogActionEvent extends Event
 
     protected ?array $parameters = null;
 
-    /** @var array|Traversable */
-    protected $extraParameters;
+    protected array|object|string|null $extraParameters = null;
 
     protected ?string $priority = null;
 
-    /** @var object */
-    protected $object;
+    protected ?object $object = null;
 
     public function getType(): ?string
     {
@@ -61,33 +58,24 @@ class LogActionEvent extends Event
         return $this;
     }
 
-    /**
-     * @return array|Traversable
-     */
-    public function getExtraParameters()
+    public function getExtraParameters(): array|object|string|null
     {
         return $this->extraParameters;
     }
 
-    /**
-     * @param array|Traversable $extraParameters
-     */
-    public function setExtraParameters($extraParameters): static
+    public function setExtraParameters(array|object|string|null $extraParameters): static
     {
         $this->extraParameters = $extraParameters;
 
         return $this;
     }
 
-    /**
-     * @return object
-     */
-    public function getObject()
+    public function getObject(): ?object
     {
         return $this->object;
     }
 
-    public function setObject($object): static
+    public function setObject(?object $object): static
     {
         $this->object = $object;
 

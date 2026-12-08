@@ -22,7 +22,7 @@ trait LoggableTrait
         $this->dispatcher = $dispatcher;
     }
 
-    protected function logStart($type, array $params = [], $object = null, $priority = null, $extraParameters = null): void
+    protected function logStart(?string $type, array $params = [], ?object $object = null, ?string $priority = null, array|object|string|null $extraParameters = null): void
     {
         $priority ??= Level::Info->getName();
 
@@ -47,7 +47,7 @@ trait LoggableTrait
         $this->dispatcher->dispatch($event, LogActionEvent::EVENT_DONE);
     }
 
-    protected function logUpdate($params = null, $object = null, $priority = null, $extraParameters = null): void
+    protected function logUpdate(?array $params = null, ?object $object = null, ?string $priority = null, array|object|string|null $extraParameters = null): void
     {
         $event = new LogActionEvent();
         $event->setParameters($params);
@@ -64,13 +64,13 @@ trait LoggableTrait
         $this->dispatcher->dispatch($event, LogActionEvent::EVENT_UPDATE);
     }
 
-    protected function logFormErrors($type, $params, FormInterface $form, $object = null): void
+    protected function logFormErrors(?string $type, array $params, FormInterface $form, ?object $object = null): void
     {
         $this->logStart($type, $params, $object, Level::Error->getName());
         $this->logError($object, $form);
     }
 
-    protected function logError($object = null, $extraParameters = null): void
+    protected function logError(?object $object = null, array|object|string|null $extraParameters = null): void
     {
         $event = new LogActionEvent();
         $event
@@ -84,10 +84,7 @@ trait LoggableTrait
                 $extraParameters = ['errors' => $extraParameters];
             }
 
-            if (!is_string($extraParameters)) {
-                $extraParameters = json_encode($extraParameters, JSON_UNESCAPED_UNICODE);
-            }
-            $event->setExtraParameters($extraParameters);
+            $event->setExtraParameters(json_encode($extraParameters, JSON_UNESCAPED_UNICODE) ?: null);
         }
 
         if ($object) {
@@ -97,7 +94,7 @@ trait LoggableTrait
         $this->dispatcher->dispatch($event, LogActionEvent::EVENT_UPDATE);
     }
 
-    protected function actionLog($type, array $params = [], $object = null, $priority = null, $extraParameters = null): void
+    protected function actionLog(?string $type, array $params = [], ?object $object = null, ?string $priority = null, array|object|string|null $extraParameters = null): void
     {
         $this->logStart($type, $params, $object, $priority, $extraParameters);
         $this->logDone();
