@@ -40,10 +40,7 @@ class LogActionEvent extends Event
         return $this;
     }
 
-    /**
-     * @return array
-     */
-    public function getParameters()
+    public function getParameters(): ?array
     {
         return $this->parameters;
     }
@@ -58,10 +55,7 @@ class LogActionEvent extends Event
         return $this;
     }
 
-    /**
-     * @return string
-     */
-    public function getPriority()
+    public function getPriority(): ?string
     {
         return $this->priority;
     }
