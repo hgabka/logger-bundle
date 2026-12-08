@@ -43,10 +43,10 @@ class ActionLogger extends AbstractLogger
      *
      * @return ActionLogger
      */
-    public function start(?string $type, $i18nParamsOrMessage = null, $object = null, $extraParameters = null)
+    public function start(?string $type, array|string|null $i18nParamsOrMessage = null, $object = null, $extraParameters = null): ?static
     {
         if (!$this->isLoggingEnabled()) {
-            return;
+            return null;
         }
 
         $this->startedObj = $this->logAction(LogActionEvent::EVENT_START, $type, $i18nParamsOrMessage, $object, null, $extraParameters);
@@ -65,10 +65,10 @@ class ActionLogger extends AbstractLogger
      *
      * @return ActionLogger
      */
-    public function update($i18nParamsOrMessage = null, $object = null, $priority = null, $extraParameters = null)
+    public function update(array|string|null $i18nParamsOrMessage = null, $object = null, $priority = null, $extraParameters = null): ?static
     {
         if (!$this->isLoggingEnabled()) {
-            return;
+            return null;
         }
 
         if (null === $this->startedObj) {
@@ -96,10 +96,10 @@ class ActionLogger extends AbstractLogger
      *
      * @return ActionLogger
      */
-    public function done()
+    public function done(): ?static
     {
         if (!$this->isLoggingEnabled()) {
-            return;
+            return null;
         }
 
         if (null === $this->startedObj) {
@@ -122,7 +122,7 @@ class ActionLogger extends AbstractLogger
      *
      * @return ActionLogger
      */
-    public function log(?string $type, $i18nParamsOrMessage = null, $object = null, $priority = null, $extraParameters = null): static
+    public function log(?string $type, array|string|null $i18nParamsOrMessage = null, $object = null, $priority = null, $extraParameters = null): static
     {
         $this->logAction(LogActionEvent::EVENT_LOG, $type, $i18nParamsOrMessage, $object, $priority, $extraParameters);
 
@@ -136,13 +136,11 @@ class ActionLogger extends AbstractLogger
      * @param int        $priority            sfLogger konstansok
      * @param null|mixed $extraParameters
      * @param null|mixed $object
-     *
-     * @return null|LogAction
      */
-    protected function logAction(string $kind, ?string $type, $i18nParamsOrMessage = [], $object = null, $priority = null, $extraParameters = null)
+    protected function logAction(string $kind, ?string $type, $i18nParamsOrMessage = [], $object = null, $priority = null, $extraParameters = null): ?LogAction
     {
         if (!$this->isLoggingEnabled()) {
-            return;
+            return null;
         }
 
         $em = $this->doctrine->getManager();

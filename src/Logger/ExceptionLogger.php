@@ -8,7 +8,7 @@ use Psr\Log\LoggerInterface;
 
 class ExceptionLogger
 {
-    protected $logger;
+    protected ?LoggerInterface $logger = null;
 
     public function __construct(LoggerInterface $logger, FormatterInterface $formatter, $path)
     {

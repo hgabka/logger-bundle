@@ -22,7 +22,7 @@ trait LoggableTrait
         $this->dispatcher = $dispatcher;
     }
 
-    protected function logStart($type, $params = [], $object = null, $priority = null, $extraParameters = null): void
+    protected function logStart($type, array $params = [], $object = null, $priority = null, $extraParameters = null): void
     {
         $priority ??= Logger::getLevelName(Logger::INFO);
 
@@ -97,7 +97,7 @@ trait LoggableTrait
         $this->dispatcher->dispatch($event, LogActionEvent::EVENT_UPDATE);
     }
 
-    protected function actionLog($type, $params = [], $object = null, $priority = null, $extraParameters = null): void
+    protected function actionLog($type, array $params = [], $object = null, $priority = null, $extraParameters = null): void
     {
         $this->logStart($type, $params, $object, $priority, $extraParameters);
         $this->logDone();
