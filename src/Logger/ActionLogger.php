@@ -124,7 +124,7 @@ class ActionLogger extends AbstractLogger
     /**
      * Logolás meghívás.
      *
-     * @param int        $priority            sfLogger konstansok
+     * @param int        $priority        sfLogger konstansok
      * @param null|mixed $extraParameters
      * @param null|mixed $object
      */
