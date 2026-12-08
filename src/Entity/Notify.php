@@ -275,9 +275,6 @@ class Notify
         return $this->sendAgain;
     }
 
-    /**
-     * @param string $sendAgain
-     */
     public function setSendAgain(bool|string|null $sendAgain): self
     {
         $this->sendAgain = $sendAgain;

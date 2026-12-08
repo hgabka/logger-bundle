@@ -27,8 +27,6 @@ class ColumnLogger extends AbstractLogger
 
     /**
      * ColumnLogger constructor.
-     *
-     * @param ManagerRegistry $doctrine
      */
     public function __construct(
         protected Registry $doctrine,
