@@ -234,7 +234,7 @@ class ExceptionNotifier
         }
     }
 
-    protected function typeSuits($kind): bool
+    protected function typeSuits(string $kind): bool
     {
         $logTypeConfig = $this->config['logging']['type'][$this->isDebug ? 'debug' : 'prod'];
 
@@ -306,7 +306,7 @@ class ExceptionNotifier
         $this->sendWarningMail($message, $body);
     }
 
-    protected function getTraceArray($exception): array
+    protected function getTraceArray(Throwable $exception): array
     {
         if (!$exception instanceof Throwable) {
             return [];
@@ -320,7 +320,7 @@ class ExceptionNotifier
         return sha1(implode('|', $this->entityToArray($notify)));
     }
 
-    protected function entityToArray($entity): array
+    protected function entityToArray(Notify $entity): array
     {
         if (empty($entity)) {
             return [];

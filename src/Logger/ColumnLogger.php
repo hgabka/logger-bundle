@@ -21,9 +21,9 @@ use const JSON_UNESCAPED_UNICODE;
 
 class ColumnLogger extends AbstractLogger
 {
-    public const MOD_TYPE_INSERT = 'INSERT';
-    public const MOD_TYPE_UPDATE = 'UPDATE';
-    public const MOD_TYPE_DELETE = 'DELETE';
+    public const string MOD_TYPE_INSERT = 'INSERT';
+    public const string MOD_TYPE_UPDATE = 'UPDATE';
+    public const string MOD_TYPE_DELETE = 'DELETE';
 
     /**
      * ColumnLogger constructor.

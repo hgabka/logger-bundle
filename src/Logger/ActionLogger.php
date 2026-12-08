@@ -132,12 +132,12 @@ class ActionLogger extends AbstractLogger
     /**
      * Logolás meghívás.
      *
-     * @param array      $i18nParamsOrMessage
      * @param int        $priority            sfLogger konstansok
      * @param null|mixed $extraParameters
      * @param null|mixed $object
+     * @param mixed      $i18nParamsOrMessage
      */
-    protected function logAction(string $kind, ?string $type, $i18nParamsOrMessage = [], $object = null, $priority = null, $extraParameters = null): ?LogAction
+    protected function logAction(string $kind, ?string $type, array|string|null $i18nParamsOrMessage = [], $object = null, $priority = null, $extraParameters = null): ?LogAction
     {
         if (!$this->isLoggingEnabled()) {
             return null;

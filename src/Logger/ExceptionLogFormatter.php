@@ -6,7 +6,7 @@ use Monolog\Formatter\LineFormatter;
 
 class ExceptionLogFormatter extends LineFormatter
 {
-    public const SIMPLE_FORMAT = "[%datetime%] %message%\n";
+    public const string SIMPLE_FORMAT = "[%datetime%] %message%\n";
 
     public function stringify($value): string
     {
