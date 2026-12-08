@@ -157,3 +157,8 @@ A `hgabka/utils-bundle` minimum verziója `^8.2`.
 - Minden literális értékű osztálykonstans natív típust kapott (`public const string X = ...`, PHP 8.3+).
 - További visszatérési, paraméter- és property-típusok (PHPStan-nal levezetve, a docblockokból és az alapértékekből).
 - BC: ha egy osztály felülír egy típusos konstanst, a típusnak egyeznie vagy szűkebbnek kell lennie; a felülíró metódusok paramétere nem lehet szűkebb a szülőnél.
+
+## 8.6.0: további típusok, hibajavítások
+
+- A `LoggableTrait` a Monolog `Level` enumot használja (a deprecated `Logger::INFO`/`ERROR`/`getLevelName()` helyett); a `logFormErrors` a szintnevet menti (`ERROR`), nem az egész számot.
+- BC: lásd a fentieket; a felülíró metódusok paramétere nem lehet szűkebb a szülőnél.
