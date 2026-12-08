@@ -27,8 +27,6 @@ class ColumnLogger extends AbstractLogger
 
     /**
      * ColumnLogger constructor.
-     *
-     * @param ManagerRegistry $doctrine
      */
     public function __construct(
         protected Registry $doctrine,
@@ -198,7 +196,7 @@ class ColumnLogger extends AbstractLogger
         }
 
         if ('integer' === $type) {
-            return (int) $value;
+            return (string) (int) $value;
         }
 
         return (string) $value;

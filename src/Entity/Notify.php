@@ -275,9 +275,6 @@ class Notify
         return $this->sendAgain;
     }
 
-    /**
-     * @param string $sendAgain
-     */
     public function setSendAgain(bool|string|null $sendAgain): self
     {
         $this->sendAgain = $sendAgain;
@@ -329,8 +326,6 @@ class Notify
 
     /**
      * Sets createdAt.
-     *
-     * @return $this
      */
     public function setCreatedAt(?DateTimeImmutable $createdAt): self
     {
@@ -361,8 +356,6 @@ class Notify
 
     /**
      * Sets updatedAt.
-     *
-     * @return $this
      */
     public function setUpdatedAt(?DateTimeImmutable $updatedAt): self
     {
