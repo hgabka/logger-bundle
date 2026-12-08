@@ -99,6 +99,8 @@ class LogActionEvent extends Event
     }
 
     /**
+     * @param mixed $object
+     *
      * @return LogActionEvent
      */
     public function setObject($object): static

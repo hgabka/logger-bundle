@@ -135,6 +135,7 @@ class ActionLogger extends AbstractLogger
      * @param int        $priority            sfLogger konstansok
      * @param null|mixed $extraParameters
      * @param null|mixed $object
+     * @param mixed      $i18nParamsOrMessage
      */
     protected function logAction(string $kind, ?string $type, $i18nParamsOrMessage = [], $object = null, $priority = null, $extraParameters = null): ?LogAction
     {
