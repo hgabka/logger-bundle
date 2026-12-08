@@ -162,3 +162,7 @@ A `hgabka/utils-bundle` minimum verziója `^8.2`.
 
 - A `LoggableTrait` a Monolog `Level` enumot használja (a deprecated `Logger::INFO`/`ERROR`/`getLevelName()` helyett); a `logFormErrors` a szintnevet menti (`ERROR`), nem az egész számot.
 - BC: lásd a fentieket; a felülíró metódusok paramétere nem lehet szűkebb a szülőnél.
+
+## 8.6.1
+
+- Négy osztály `readonly class` lett.
