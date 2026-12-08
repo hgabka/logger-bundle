@@ -3,7 +3,7 @@
 namespace Hgabka\LoggerBundle\Traits;
 
 use Hgabka\LoggerBundle\Event\LogActionEvent;
-use Monolog\Logger;
+use Monolog\Level;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Service\Attribute\Required;
@@ -24,7 +24,7 @@ trait LoggableTrait
 
     protected function logStart($type, array $params = [], $object = null, $priority = null, $extraParameters = null): void
     {
-        $priority ??= Logger::getLevelName(Logger::INFO);
+        $priority ??= Level::Info->getName();
 
         $event = new LogActionEvent();
         $event
@@ -66,7 +66,7 @@ trait LoggableTrait
 
     protected function logFormErrors($type, $params, FormInterface $form, $object = null): void
     {
-        $this->logStart($type, $params, $object, Logger::ERROR);
+        $this->logStart($type, $params, $object, Level::Error->getName());
         $this->logError($object, $form);
     }
 
@@ -75,7 +75,7 @@ trait LoggableTrait
         $event = new LogActionEvent();
         $event
             ->setParameters(null)
-            ->setPriority(Logger::getLevelName(Logger::ERROR))
+            ->setPriority(Level::Error->getName())
         ;
         if ($extraParameters) {
             if ($extraParameters instanceof FormInterface) {

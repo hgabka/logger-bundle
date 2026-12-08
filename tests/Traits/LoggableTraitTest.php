@@ -4,7 +4,7 @@ namespace Hgabka\LoggerBundle\Tests\Traits;
 
 use Hgabka\LoggerBundle\Event\LogActionEvent;
 use Hgabka\LoggerBundle\Traits\LoggableTrait;
-use Monolog\Logger;
+use Monolog\Level;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Form\FormFactoryBuilder;
@@ -50,7 +50,7 @@ class LoggableTraitTest extends TestCase
         $this->assertSame('order.save', $event->getType());
         $this->assertSame(['%id%' => 1], $event->getParameters());
         $this->assertSame($object, $event->getObject());
-        $this->assertSame(Logger::getLevelName(Logger::INFO), $event->getPriority());
+        $this->assertSame(Level::Info->getName(), $event->getPriority());
     }
 
     public function testLogUpdateOnlyCarriesGivenValues(): void
@@ -80,7 +80,7 @@ class LoggableTraitTest extends TestCase
 
         [$name, $event] = $this->received[0];
         $this->assertSame(LogActionEvent::EVENT_UPDATE, $name);
-        $this->assertSame(Logger::getLevelName(Logger::ERROR), $event->getPriority());
+        $this->assertSame(Level::Error->getName(), $event->getPriority());
         $this->assertSame('{"message":"Árvíztűrő"}', $event->getExtraParameters());
     }
 
@@ -101,6 +101,8 @@ class LoggableTraitTest extends TestCase
             [LogActionEvent::EVENT_START, LogActionEvent::EVENT_UPDATE],
             array_column($this->received, 0)
         );
-        $this->assertSame(Logger::getLevelName(Logger::ERROR), $this->received[1][1]->getPriority());
+        // the start event used to carry the integer constant (stored as "400"); now the level name like everywhere else
+        $this->assertSame('ERROR', $this->received[0][1]->getPriority());
+        $this->assertSame('ERROR', $this->received[1][1]->getPriority());
     }
 }
