@@ -196,7 +196,7 @@ class ColumnLogger extends AbstractLogger
         }
 
         if ('integer' === $type) {
-            return (int) $value;
+            return (string) (int) $value;
         }
 
         return (string) $value;
