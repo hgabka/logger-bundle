@@ -6,7 +6,7 @@ use Hgabka\LoggerBundle\Event\LogActionEvent;
 use Hgabka\LoggerBundle\Logger\ActionLogger;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
-class ActionLogSubscriber implements EventSubscriberInterface
+readonly class ActionLogSubscriber implements EventSubscriberInterface
 {
     /**
      * ActionLogSubscriber constructor.

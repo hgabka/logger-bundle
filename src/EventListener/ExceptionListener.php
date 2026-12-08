@@ -5,7 +5,7 @@ namespace Hgabka\LoggerBundle\EventListener;
 use Hgabka\LoggerBundle\Helper\ExceptionNotifier;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 
-class ExceptionListener
+readonly class ExceptionListener
 {
     public function __construct(protected ExceptionNotifier $notifier)
     {

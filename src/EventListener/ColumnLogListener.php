@@ -6,7 +6,7 @@ use Doctrine\ORM\Event\OnFlushEventArgs;
 use Hgabka\LoggerBundle\Helper\LoggableEntityInterface;
 use Hgabka\LoggerBundle\Logger\ColumnLogger;
 
-class ColumnLogListener
+readonly class ColumnLogListener
 {
     /**
      * ColumnLogListener constructor.
