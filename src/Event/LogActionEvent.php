@@ -30,9 +30,6 @@ class LogActionEvent extends Event
         return $this->type;
     }
 
-    /**
-     * @return LogActionEvent
-     */
     public function setType(?string $type): static
     {
         $this->type = $type;
@@ -45,9 +42,6 @@ class LogActionEvent extends Event
         return $this->parameters;
     }
 
-    /**
-     * @return LogActionEvent
-     */
     public function setParameters(?array $parameters): static
     {
         $this->parameters = $parameters;
@@ -60,9 +54,6 @@ class LogActionEvent extends Event
         return $this->priority;
     }
 
-    /**
-     * @return LogActionEvent
-     */
     public function setPriority(?string $priority): static
     {
         $this->priority = $priority;
@@ -80,8 +71,6 @@ class LogActionEvent extends Event
 
     /**
      * @param array|Traversable $extraParameters
-     *
-     * @return LogActionEvent
      */
     public function setExtraParameters($extraParameters): static
     {
@@ -98,11 +87,6 @@ class LogActionEvent extends Event
         return $this->object;
     }
 
-    /**
-     * @param mixed $object
-     *
-     * @return LogActionEvent
-     */
     public function setObject($object): static
     {
         $this->object = $object;

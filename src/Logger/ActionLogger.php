@@ -40,8 +40,6 @@ class ActionLogger extends AbstractLogger
      * @param array|string $i18nParamsOrMessage String esetén ez lesz a szöveg
      * @param null|mixed   $extraParameters
      * @param null|mixed   $object
-     *
-     * @return ActionLogger
      */
     public function start(?string $type, array|string|null $i18nParamsOrMessage = null, $object = null, $extraParameters = null): ?static
     {
@@ -62,8 +60,6 @@ class ActionLogger extends AbstractLogger
      * @param null|mixed   $priority
      * @param null|mixed   $extraParameters
      * @param null|mixed   $object
-     *
-     * @return ActionLogger
      */
     public function update(array|string|null $i18nParamsOrMessage = null, $object = null, $priority = null, $extraParameters = null): ?static
     {
@@ -93,8 +89,6 @@ class ActionLogger extends AbstractLogger
     /**
      * Az elkezdett esemény logolásának befejezése
      * Mindenképp meg kell hívni előtte a start()-ot.
-     *
-     * @return ActionLogger
      */
     public function done(): ?static
     {
@@ -119,8 +113,6 @@ class ActionLogger extends AbstractLogger
      * @param int          $priority            sfLogger konstansok
      * @param null|mixed   $extraParameters
      * @param null|mixed   $object
-     *
-     * @return ActionLogger
      */
     public function log(?string $type, array|string|null $i18nParamsOrMessage = null, $object = null, $priority = null, $extraParameters = null): static
     {
@@ -135,7 +127,6 @@ class ActionLogger extends AbstractLogger
      * @param int        $priority            sfLogger konstansok
      * @param null|mixed $extraParameters
      * @param null|mixed $object
-     * @param mixed      $i18nParamsOrMessage
      */
     protected function logAction(string $kind, ?string $type, array|string|null $i18nParamsOrMessage = [], $object = null, $priority = null, $extraParameters = null): ?LogAction
     {

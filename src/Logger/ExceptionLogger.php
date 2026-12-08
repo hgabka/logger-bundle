@@ -25,9 +25,6 @@ class ExceptionLogger
         return $this->logger;
     }
 
-    /**
-     * @return ExceptionLogger
-     */
     public function setLogger(?LoggerInterface $logger): static
     {
         $this->logger = $logger;
