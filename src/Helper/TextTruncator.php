@@ -13,7 +13,7 @@ use const JSON_PARTIAL_OUTPUT_ON_ERROR;
  */
 final class TextTruncator
 {
-    public const MAX_LENGTH = 65000;
+    public const int MAX_LENGTH = 65000;
 
     public static function truncate(string|false|null $str, int $max = self::MAX_LENGTH): ?string
     {

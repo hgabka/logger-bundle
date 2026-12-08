@@ -7,11 +7,11 @@ use Traversable;
 
 class LogActionEvent extends Event
 {
-    public const EVENT_START = 'hgabka_logger.log_start';
-    public const EVENT_DONE = 'hgabka_logger.log_done';
-    public const EVENT_UPDATE = 'hgabka_logger.log_update';
-    public const EVENT_LOG = 'hgabka_logger.log_log';
-    public const EVENT_FORM = 'hgabka_logger.log_form';
+    public const string EVENT_START = 'hgabka_logger.log_start';
+    public const string EVENT_DONE = 'hgabka_logger.log_done';
+    public const string EVENT_UPDATE = 'hgabka_logger.log_update';
+    public const string EVENT_LOG = 'hgabka_logger.log_log';
+    public const string EVENT_FORM = 'hgabka_logger.log_form';
 
     protected ?string $type = null;
 
@@ -99,8 +99,6 @@ class LogActionEvent extends Event
     }
 
     /**
-     * @param object $object
-     *
      * @return LogActionEvent
      */
     public function setObject($object): static

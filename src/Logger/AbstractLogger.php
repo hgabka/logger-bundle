@@ -19,19 +19,19 @@ use function is_object;
 
 class AbstractLogger
 {
-    public const OPT_USER = 'user';
-    public const OPT_USER_OBJECT = 'user_object';
-    public const OPT_ORIGINAL_USER = 'original_user';
-    public const OPT_ORIGINAL_USER_OBJECT = 'original_user_object';
-    public const OPT_USER_CLASS = 'user_class';
-    public const OPT_ORIGINAL_USER_CLASS = 'original_user_class';
-    public const OPT_URL = 'url';
-    public const OPT_IP = 'ip';
-    public const OPT_SESSION = 'session';
-    public const OPT_USER_AGENT = 'user_agent';
-    public const OPT_ACTION = 'action';
-    public const OPT_USERNAME = 'username';
-    public const OPT_ORIGINAL_USERNAME = 'original_username';
+    public const string OPT_USER = 'user';
+    public const string OPT_USER_OBJECT = 'user_object';
+    public const string OPT_ORIGINAL_USER = 'original_user';
+    public const string OPT_ORIGINAL_USER_OBJECT = 'original_user_object';
+    public const string OPT_USER_CLASS = 'user_class';
+    public const string OPT_ORIGINAL_USER_CLASS = 'original_user_class';
+    public const string OPT_URL = 'url';
+    public const string OPT_IP = 'ip';
+    public const string OPT_SESSION = 'session';
+    public const string OPT_USER_AGENT = 'user_agent';
+    public const string OPT_ACTION = 'action';
+    public const string OPT_USERNAME = 'username';
+    public const string OPT_ORIGINAL_USERNAME = 'original_username';
 
     protected Registry $doctrine;
 
