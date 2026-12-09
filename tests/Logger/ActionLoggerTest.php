@@ -191,4 +191,45 @@ class ActionLoggerTest extends TestCase
 
         $this->assertSame(1, $this->flushes);
     }
+
+    public function testThePriorityDefaultsToTheInfoLevelName(): void
+    {
+        $this->logger()->log('type', 'msg');
+
+        $this->assertSame('INFO', $this->persisted[0]->getPriority());
+    }
+
+    public function testAnErrorPriorityIsKeptByName(): void
+    {
+        $this->logger()->log('type', 'msg', null, 'ERROR');
+
+        $this->assertSame('ERROR', $this->persisted[0]->getPriority());
+    }
+
+    public function testUpdateStoresArrayExtraParametersAsJson(): void
+    {
+        $logger = $this->logger();
+        $logger->start('type', []);
+        $logger->update('changed', null, null, ['a' => 'á']);
+
+        $this->assertSame('{"a":"á"}', $this->persisted[0]->getExtraParameters());
+    }
+
+    public function testAUserWithoutAnIdMethodIsLoggedWithoutAnId(): void
+    {
+        $storage = new TokenStorage();
+        $storage->setToken(new \Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken(
+            new \Symfony\Component\Security\Core\User\InMemoryUser('jane', null, ['ROLE_USER']),
+            'main',
+            ['ROLE_USER'],
+        ));
+        $logger = $this->logger();
+        (new \ReflectionProperty($logger, 'tokenStorage'))->setValue($logger, $storage);
+
+        $logger->log('type', 'msg');
+
+        $this->assertNull($this->persisted[0]->getUserId());
+        $this->assertSame('jane', $this->persisted[0]->getUsername());
+        $this->assertSame(\Symfony\Component\Security\Core\User\InMemoryUser::class, $this->persisted[0]->getUserClass());
+    }
 }

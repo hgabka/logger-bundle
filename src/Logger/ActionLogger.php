@@ -8,7 +8,7 @@ use Hgabka\LoggerBundle\Entity\LogAction;
 use Hgabka\LoggerBundle\Event\LogActionEvent;
 use Hgabka\LoggerBundle\Helper\TextTruncator;
 use LogicException;
-use Monolog\Logger;
+use Monolog\Level;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
@@ -38,10 +38,8 @@ class ActionLogger extends AbstractLogger
      * Egy esemény kezdetének logolása.
      *
      * @param array|string $i18nParamsOrMessage String esetén ez lesz a szöveg
-     * @param null|mixed   $extraParameters
-     * @param null|mixed   $object
      */
-    public function start(?string $type, array|string|null $i18nParamsOrMessage = null, $object = null, $extraParameters = null): ?static
+    public function start(?string $type, array|string|null $i18nParamsOrMessage = null, ?object $object = null, array|object|string|null $extraParameters = null): ?static
     {
         if (!$this->isLoggingEnabled()) {
             return null;
@@ -57,11 +55,8 @@ class ActionLogger extends AbstractLogger
      * Mindenképp meg kell hívni előtte a start()-ot.
      *
      * @param array|string $i18nParamsOrMessage String esetén ez lesz a szöveg
-     * @param null|mixed   $priority
-     * @param null|mixed   $extraParameters
-     * @param null|mixed   $object
      */
-    public function update(array|string|null $i18nParamsOrMessage = null, $object = null, $priority = null, $extraParameters = null): ?static
+    public function update(array|string|null $i18nParamsOrMessage = null, ?object $object = null, ?string $priority = null, array|object|string|null $extraParameters = null): ?static
     {
         if (!$this->isLoggingEnabled()) {
             return null;
@@ -78,7 +73,7 @@ class ActionLogger extends AbstractLogger
             $this->startedObj->setPriority($priority);
         }
         if (null !== $extraParameters) {
-            $this->startedObj->setExtraParameters($extraParameters ?? null);
+            $this->startedObj->setExtraParameters(is_string($extraParameters) ? $extraParameters : json_encode($extraParameters, JSON_UNESCAPED_UNICODE));
         }
 
         $this->logAction(LogActionEvent::EVENT_UPDATE, $this->startedObj->getType(), $i18nParamsOrMessage, $object, $priority, $extraParameters);
@@ -110,11 +105,9 @@ class ActionLogger extends AbstractLogger
      * Egy esemény azonnali logolása.
      *
      * @param array|string $i18nParamsOrMessage String esetén ez lesz a szöveg
-     * @param int          $priority            sfLogger konstansok
-     * @param null|mixed   $extraParameters
-     * @param null|mixed   $object
+     * @param null|string  $priority            a Monolog szint neve (pl. INFO, ERROR)
      */
-    public function log(?string $type, array|string|null $i18nParamsOrMessage = null, $object = null, $priority = null, $extraParameters = null): static
+    public function log(?string $type, array|string|null $i18nParamsOrMessage = null, ?object $object = null, ?string $priority = null, array|object|string|null $extraParameters = null): static
     {
         $this->logAction(LogActionEvent::EVENT_LOG, $type, $i18nParamsOrMessage, $object, $priority, $extraParameters);
 
@@ -124,11 +117,9 @@ class ActionLogger extends AbstractLogger
     /**
      * Logolás meghívás.
      *
-     * @param int        $priority        sfLogger konstansok
-     * @param null|mixed $extraParameters
-     * @param null|mixed $object
+     * @param null|string $priority a Monolog szint neve (pl. INFO, ERROR)
      */
-    protected function logAction(string $kind, ?string $type, array|string|null $i18nParamsOrMessage = [], $object = null, $priority = null, $extraParameters = null): ?LogAction
+    protected function logAction(string $kind, ?string $type, array|string|null $i18nParamsOrMessage = [], ?object $object = null, ?string $priority = null, array|object|string|null $extraParameters = null): ?LogAction
     {
         if (!$this->isLoggingEnabled()) {
             return null;
@@ -138,7 +129,7 @@ class ActionLogger extends AbstractLogger
         if (null === $i18nParamsOrMessage && LogActionEvent::EVENT_UPDATE !== $kind) {
             $i18nParamsOrMessage = [];
         }
-        $priority = $priority ?: Logger::getLevelName(Logger::INFO);
+        $priority = $priority ?: Level::Info->getName();
         $context = $this->getContextOptions();
 
         if (is_array($extraParameters) || is_object($extraParameters)) {
@@ -171,7 +162,7 @@ class ActionLogger extends AbstractLogger
                         ->setRequestAttributes($request ? TextTruncator::truncate(json_encode($request->attributes->all())) : null)
                         ->setMethod($request ? ($request->getMethod() . ' (' . $request->getRealMethod() . ')') : null)
                         ->setSuccess(false)
-                        ->setExtraParameters($extraParameters ?? null)
+                        ->setExtraParameters($extraParameters)
                     ;
                 }
 
@@ -193,7 +184,7 @@ class ActionLogger extends AbstractLogger
                     : $obj->getExtraParameters() . ("\n" . $extraParameters)
                 ;
 
-                $obj->setExtraParameters($extraParameters ?? null);
+                $obj->setExtraParameters($extraParameters);
 
                 if (null !== $object) {
                     $this->setObject($obj, $object);
@@ -201,13 +192,9 @@ class ActionLogger extends AbstractLogger
 
                 if (is_string($i18nParamsOrMessage)) {
                     $obj->setDescription($i18nParamsOrMessage);
-                } else {
-                    if (LogActionEvent::EVENT_UPDATE === $kind && null === $i18nParamsOrMessage) {
-                        // update ne irja felül a szöveget, ha nincs megadva paraméter
-                    } else {
-                        // type fordítása a paraméterek segítségével
-                        $obj->setDescription($this->translator->trans($type, $i18nParamsOrMessage, $this->catalog));
-                    }
+                } elseif (LogActionEvent::EVENT_UPDATE !== $kind || null !== $i18nParamsOrMessage) {
+                    // type fordítása a paraméterek segítségével (az update nem írja felül a szöveget, ha nincs megadva paraméter)
+                    $obj->setDescription($this->translator->trans($type, $i18nParamsOrMessage, $this->catalog));
                 }
 
                 break;
@@ -215,10 +202,10 @@ class ActionLogger extends AbstractLogger
                 if ($this->startedObj) {
                     $this->startedObj
                         ->setEndTime(new DateTimeImmutable())
-                        ->setSuccess($this->startedObj->getPriority() !== Logger::getLevelName(Logger::ERROR))
+                        ->setSuccess($this->startedObj->getPriority() !== Level::Error->getName())
                     ;
                     $em->persist($this->startedObj);
-                    $em->flush($this->startedObj);
+                    $em->flush();
                 }
                 $obj = null;
 
@@ -229,7 +216,7 @@ class ActionLogger extends AbstractLogger
 
         if ($obj) {
             $em->persist($obj);
-            $em->flush($obj);
+            $em->flush();
         }
 
         return $obj;

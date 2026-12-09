@@ -166,3 +166,9 @@ A `hgabka/utils-bundle` minimum verziója `^8.2`.
 ## 8.6.1
 
 - Négy osztály `readonly class` lett.
+
+## 8.9.4
+
+- Típusos esemény- és logger-szignatúrák (a prioritás a Monolog szintneve), a Monolog `Level` az elavult `Logger` konstansok helyett az `ActionLogger`-ben.
+- Javítások: `update()` a tömb extra paramétereket JSON-ként menti (eddig TypeError volt), a naplózott felhasználónak nem kell `getId()` metódus, `flush()` az eltávolított entitás argumentum nélkül, a `ColumnLogger` ciklusváltozója nem árnyékolja a forrását, az `ExceptionNotifier` ORM entity managert használ, az `ExceptionLogger` a Monolog loggert kapja.
+- Minimum: `hgabka/utils-bundle` ^8.9.4.

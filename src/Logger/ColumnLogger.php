@@ -4,7 +4,7 @@ namespace Hgabka\LoggerBundle\Logger;
 
 use DateTimeInterface;
 use Doctrine\Bundle\DoctrineBundle\Registry;
-use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\MappingException;
 use Gedmo\Tool\Wrapper\AbstractWrapper;
 use Hgabka\LoggerBundle\Entity\LogColumn;
@@ -47,7 +47,7 @@ class ColumnLogger extends AbstractLogger
      *
      * @param string $action LogColumnPeer::MOD_TYPE_* konstansok
      */
-    public function logColumns(LoggableEntityInterface $obj, string $action, EntityManager $em, ?array $changeData = null): array
+    public function logColumns(LoggableEntityInterface $obj, string $action, EntityManagerInterface $em, ?array $changeData = null): array
     {
         if (!$this->isLoggingEnabled()) {
             return [];
@@ -98,7 +98,7 @@ class ColumnLogger extends AbstractLogger
             $logFields = $obj->getLogFields();
             $notLogFields = $obj->getNotLogFields();
 
-            foreach ($changeData as $field => $changeData) {
+            foreach ($changeData as $field => $change) {
                 if (null !== $notLogFields && in_array($field, $notLogFields, true)) {
                     continue;
                 }
@@ -112,12 +112,12 @@ class ColumnLogger extends AbstractLogger
                 }
 
                 $fieldName = $metaData->getColumnName($field);
-                $oldVal = self::MOD_TYPE_INSERT === $action ? null : $changeData[0];
-                $newVal = $changeData[1];
+                $oldVal = self::MOD_TYPE_INSERT === $action ? null : $change[0];
+                $newVal = $change[1];
 
                 try {
                     $mapping = $metaData->getFieldMapping($field);
-                } catch (MappingException $e) {
+                } catch (MappingException) {
                     $mapping = [];
                 }
                 $type = $mapping['type'] ?? null;
@@ -184,7 +184,7 @@ class ColumnLogger extends AbstractLogger
             $value = $value ? '1' : '0';
         } elseif (is_object($value) && method_exists($value, 'getId')) {
             // Entitás (akár Doctrine proxy): az azonosítója, a proxy belső állapotát nem érdemes serializálni
-            $value = (new ReflectionClass($this->getRealClass($value)))->getShortName() . '#' . $value->getId();
+            $value = new ReflectionClass($this->getRealClass($value))->getShortName() . '#' . $value->getId();
         } elseif ($value instanceof Stringable) {
             $value = (string) $value;
         } elseif (is_array($value) || is_object($value)) {
@@ -192,7 +192,7 @@ class ColumnLogger extends AbstractLogger
         }
 
         if ('boolean' === $type) {
-            return $this->translator->trans('hgabka_logger.log_value.' . ((bool) $value ? 'yes' : 'no'), [], $this->catalog);
+            return $this->translator->trans('hgabka_logger.log_value.' . ($value ? 'yes' : 'no'), [], $this->catalog);
         }
 
         if ('integer' === $type) {
