@@ -35,7 +35,7 @@ readonly class ActionLogSubscriber implements EventSubscriberInterface
         $this->logger->update($event->getParameters(), $event->getObject(), $event->getPriority(), $event->getExtraParameters());
     }
 
-    public function onDone(LogActionEvent $event): void
+    public function onDone(): void
     {
         $this->logger->done();
     }

@@ -45,7 +45,10 @@ class ColumnLogger extends AbstractLogger
     /**
      * Egy model mezőinek változásának logolása.
      *
-     * @param string $action LogColumnPeer::MOD_TYPE_* konstansok
+     * @param string                    $action     LogColumnPeer::MOD_TYPE_* konstansok
+     * @param null|array<string, mixed> $changeData mezőnév => [régi érték, új érték]
+     *
+     * @return list<LogColumn>
      */
     public function logColumns(LoggableEntityInterface $obj, string $action, EntityManagerInterface $em, ?array $changeData = null): array
     {
@@ -87,7 +90,7 @@ class ColumnLogger extends AbstractLogger
                 ->setClass($objClass)
                 ->setForeignId($fk)
                 ->setModType($action)
-                ->setData(json_encode($entityData, JSON_UNESCAPED_UNICODE))
+                ->setData(json_encode($entityData, JSON_UNESCAPED_UNICODE) ?: null)
             ;
             $this->setLogFields($log);
             if ($originalUser && \is_object($originalUser)) {
@@ -136,7 +139,7 @@ class ColumnLogger extends AbstractLogger
                     ->setOldValue($oldValue)
                     ->setNewValue($newValue)
                     ->setModType($action)
-                    ->setData(self::MOD_TYPE_INSERT === $action && empty($logs) ? json_encode($entityData, JSON_UNESCAPED_UNICODE) : null)
+                    ->setData(self::MOD_TYPE_INSERT === $action && empty($logs) ? (json_encode($entityData, JSON_UNESCAPED_UNICODE) ?: null) : null)
                 ;
                 $this->setLogFields($log);
 

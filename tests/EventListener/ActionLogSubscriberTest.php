@@ -42,6 +42,6 @@ class ActionLogSubscriberTest extends TestCase
         $subscriber->onStart($event);
         $subscriber->onUpdate($event);
         $subscriber->onLog($event);
-        $subscriber->onDone($event);
+        $subscriber->onDone();
     }
 }

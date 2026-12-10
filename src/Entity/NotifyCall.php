@@ -20,14 +20,14 @@ class NotifyCall
     #[ORM\JoinColumn(name: 'notify_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
     protected ?Notify $notify = null;
 
-    #[ORM\Column(type: Types::TEXT, name: '`server`', nullable: true)]
+    #[ORM\Column(name: '`server`', type: Types::TEXT, nullable: true)]
     protected ?string $server = null;
 
-    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, name: 'created_at')]
+    #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE)]
     #[Gedmo\Timestampable(on: 'create')]
     protected ?DateTimeImmutable $createdAt = null;
 
-    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, name: 'updated_at')]
+    #[ORM\Column(name: 'updated_at', type: Types::DATETIME_IMMUTABLE)]
     #[Gedmo\Timestampable(on: 'update')]
     protected ?DateTimeImmutable $updatedAt = null;
 

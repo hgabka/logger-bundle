@@ -24,6 +24,8 @@ readonly class Configuration implements ConfigurationInterface
     {
         $treeBuilder = new TreeBuilder('hgabka_logger');
         $rootNode = $treeBuilder->getRootNode();
+        $logsDir = $this->container->getParameter('kernel.logs_dir');
+        $logPath = (is_string($logsDir) ? $logsDir : '') . '/exception';
 
         $rootNode
             ->children()
@@ -61,7 +63,7 @@ readonly class Configuration implements ConfigurationInterface
                                           ->enumNode('prod')->values(['file', 'database', 'both', 'none'])->defaultValue('both')->end()
                                       ->end()
                                   ->end()
-                                  ->scalarNode('log_path')->defaultValue($this->container->getParameter('kernel.logs_dir') . '/exception')->end()
+                                  ->scalarNode('log_path')->defaultValue($logPath)->end()
                                   ->booleanNode('log_404')->defaultTrue()->end()
                                   ->booleanNode('dump_server')->defaultTrue()->end()
                               ->end()

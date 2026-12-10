@@ -37,7 +37,8 @@ class ActionLogger extends AbstractLogger
     /**
      * Egy esemény kezdetének logolása.
      *
-     * @param array|string $i18nParamsOrMessage String esetén ez lesz a szöveg
+     * @param null|array<string, mixed>|string             $i18nParamsOrMessage String esetén ez lesz a szöveg
+     * @param null|null|array<string, mixed>|object|string $extraParameters
      */
     public function start(?string $type, array|string|null $i18nParamsOrMessage = null, ?object $object = null, array|object|string|null $extraParameters = null): ?static
     {
@@ -54,7 +55,8 @@ class ActionLogger extends AbstractLogger
      * Az elkezdett esemény log adatainak frissítése
      * Mindenképp meg kell hívni előtte a start()-ot.
      *
-     * @param array|string $i18nParamsOrMessage String esetén ez lesz a szöveg
+     * @param null|array<string, mixed>|string             $i18nParamsOrMessage String esetén ez lesz a szöveg
+     * @param null|null|array<string, mixed>|object|string $extraParameters
      */
     public function update(array|string|null $i18nParamsOrMessage = null, ?object $object = null, ?string $priority = null, array|object|string|null $extraParameters = null): ?static
     {
@@ -73,7 +75,7 @@ class ActionLogger extends AbstractLogger
             $this->startedObj->setPriority($priority);
         }
         if (null !== $extraParameters) {
-            $this->startedObj->setExtraParameters(is_string($extraParameters) ? $extraParameters : json_encode($extraParameters, JSON_UNESCAPED_UNICODE));
+            $this->startedObj->setExtraParameters(is_string($extraParameters) ? $extraParameters : (json_encode($extraParameters, JSON_UNESCAPED_UNICODE) ?: null));
         }
 
         $this->logAction(LogActionEvent::EVENT_UPDATE, $this->startedObj->getType(), $i18nParamsOrMessage, $object, $priority, $extraParameters);
@@ -104,8 +106,9 @@ class ActionLogger extends AbstractLogger
     /**
      * Egy esemény azonnali logolása.
      *
-     * @param array|string $i18nParamsOrMessage String esetén ez lesz a szöveg
-     * @param null|string  $priority            a Monolog szint neve (pl. INFO, ERROR)
+     * @param null|array<string, mixed>|string             $i18nParamsOrMessage String esetén ez lesz a szöveg
+     * @param null|string                                  $priority            a Monolog szint neve (pl. INFO, ERROR)
+     * @param null|null|array<string, mixed>|object|string $extraParameters
      */
     public function log(?string $type, array|string|null $i18nParamsOrMessage = null, ?object $object = null, ?string $priority = null, array|object|string|null $extraParameters = null): static
     {
@@ -117,7 +120,9 @@ class ActionLogger extends AbstractLogger
     /**
      * Logolás meghívás.
      *
-     * @param null|string $priority a Monolog szint neve (pl. INFO, ERROR)
+     * @param null|array<string, mixed>|string             $i18nParamsOrMessage
+     * @param null|string                                  $priority            a Monolog szint neve (pl. INFO, ERROR)
+     * @param null|null|array<string, mixed>|object|string $extraParameters
      */
     protected function logAction(string $kind, ?string $type, array|string|null $i18nParamsOrMessage = [], ?object $object = null, ?string $priority = null, array|object|string|null $extraParameters = null): ?LogAction
     {
@@ -133,7 +138,7 @@ class ActionLogger extends AbstractLogger
         $context = $this->getContextOptions();
 
         if (is_array($extraParameters) || is_object($extraParameters)) {
-            $extraParameters = json_encode($extraParameters, JSON_UNESCAPED_UNICODE);
+            $extraParameters = json_encode($extraParameters, JSON_UNESCAPED_UNICODE) ?: null;
         }
 
         if ($context[static::OPT_ORIGINAL_USER]) {

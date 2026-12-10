@@ -22,6 +22,10 @@ trait LoggableTrait
         $this->dispatcher = $dispatcher;
     }
 
+    /**
+     * @param array<string, mixed>                         $params
+     * @param null|null|array<string, mixed>|object|string $extraParameters
+     */
     protected function logStart(?string $type, array $params = [], ?object $object = null, ?string $priority = null, array|object|string|null $extraParameters = null): void
     {
         $priority ??= Level::Info->getName();
@@ -47,6 +51,10 @@ trait LoggableTrait
         $this->dispatcher->dispatch($event, LogActionEvent::EVENT_DONE);
     }
 
+    /**
+     * @param null|array<string, mixed>                    $params
+     * @param null|null|array<string, mixed>|object|string $extraParameters
+     */
     protected function logUpdate(?array $params = null, ?object $object = null, ?string $priority = null, array|object|string|null $extraParameters = null): void
     {
         $event = new LogActionEvent();
@@ -64,12 +72,18 @@ trait LoggableTrait
         $this->dispatcher->dispatch($event, LogActionEvent::EVENT_UPDATE);
     }
 
+    /**
+     * @param array<string, mixed> $params
+     */
     protected function logFormErrors(?string $type, array $params, FormInterface $form, ?object $object = null): void
     {
         $this->logStart($type, $params, $object, Level::Error->getName());
         $this->logError($object, $form);
     }
 
+    /**
+     * @param null|null|array<string, mixed>|object|string $extraParameters
+     */
     protected function logError(?object $object = null, array|object|string|null $extraParameters = null): void
     {
         $event = new LogActionEvent();
@@ -94,6 +108,10 @@ trait LoggableTrait
         $this->dispatcher->dispatch($event, LogActionEvent::EVENT_UPDATE);
     }
 
+    /**
+     * @param array<string, mixed>                         $params
+     * @param null|null|array<string, mixed>|object|string $extraParameters
+     */
     protected function actionLog(?string $type, array $params = [], ?object $object = null, ?string $priority = null, array|object|string|null $extraParameters = null): void
     {
         $this->logStart($type, $params, $object, $priority, $extraParameters);

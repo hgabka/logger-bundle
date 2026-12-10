@@ -19,65 +19,66 @@ class Notify
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     protected ?int $id = null;
 
-    #[ORM\Column(type: Types::STRING, name: 'controller', nullable: true)]
+    #[ORM\Column(name: 'controller', type: Types::STRING, nullable: true)]
     protected ?string $controller = null;
 
-    #[ORM\Column(type: Types::STRING, name: 'exception_class', nullable: true)]
+    #[ORM\Column(name: 'exception_class', type: Types::STRING, nullable: true)]
     protected ?string $exceptionClass = null;
 
-    #[ORM\Column(type: Types::TEXT, name: 'message', nullable: true)]
+    #[ORM\Column(name: 'message', type: Types::TEXT, nullable: true)]
     protected ?string $message = null;
 
-    #[ORM\Column(type: Types::INTEGER, name: 'code', nullable: true)]
+    #[ORM\Column(name: 'code', type: Types::INTEGER, nullable: true)]
     protected ?int $code = null;
 
-    #[ORM\Column(type: Types::STRING, name: 'file', nullable: true)]
+    #[ORM\Column(name: 'file', type: Types::STRING, nullable: true)]
     protected ?string $file = null;
 
-    #[ORM\Column(type: Types::INTEGER, name: 'line', nullable: true)]
+    #[ORM\Column(name: 'line', type: Types::INTEGER, nullable: true)]
     protected ?int $line = null;
 
-    #[ORM\Column(type: Types::TEXT, name: 'traces', nullable: true)]
+    #[ORM\Column(name: 'traces', type: Types::TEXT, nullable: true)]
     protected ?string $traces = null;
 
-    #[ORM\Column(type: Types::STRING, name: 'server_name', nullable: true)]
+    #[ORM\Column(name: 'server_name', type: Types::STRING, nullable: true)]
     protected ?string $serverName = null;
 
-    #[ORM\Column(type: Types::TEXT, name: 'redirect_url', nullable: true)]
+    #[ORM\Column(name: 'redirect_url', type: Types::TEXT, nullable: true)]
     protected ?string $redirectUrl = null;
 
-    #[ORM\Column(type: Types::TEXT, name: 'request_uri', nullable: true)]
+    #[ORM\Column(name: 'request_uri', type: Types::TEXT, nullable: true)]
     protected ?string $requestUri = null;
 
-    #[ORM\Column(type: Types::TEXT, name: 'post', nullable: true)]
+    #[ORM\Column(name: 'post', type: Types::TEXT, nullable: true)]
     protected ?string $post = null;
 
-    #[ORM\Column(type: Types::TEXT, name: 'request', nullable: true)]
+    #[ORM\Column(name: 'request', type: Types::TEXT, nullable: true)]
     protected ?string $request = null;
 
-    #[ORM\Column(type: Types::TEXT, name: 'params', nullable: true)]
+    #[ORM\Column(name: 'params', type: Types::TEXT, nullable: true)]
     protected ?string $params = null;
 
-    #[ORM\Column(type: Types::INTEGER, name: 'call_number', nullable: true)]
+    #[ORM\Column(name: 'call_number', type: Types::INTEGER, nullable: true)]
     protected ?int $callNumber = null;
 
-    #[ORM\Column(type: Types::STRING, name: 'hash', nullable: true)]
+    #[ORM\Column(name: 'hash', type: Types::STRING, nullable: true)]
     protected ?string $hash = null;
 
-    #[ORM\Column(type: Types::BOOLEAN, name: 'send_again', nullable: true)]
+    #[ORM\Column(name: 'send_again', type: Types::BOOLEAN, nullable: true)]
     protected ?bool $sendAgain = false;
 
-    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, name: 'created_at')]
+    #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE)]
     #[Gedmo\Timestampable(on: 'create')]
     protected ?DateTimeImmutable $createdAt = null;
 
-    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, name: 'updated_at')]
+    #[ORM\Column(name: 'updated_at', type: Types::DATETIME_IMMUTABLE)]
     #[Gedmo\Timestampable(on: 'update')]
     protected ?DateTimeImmutable $updatedAt = null;
 
-    #[ORM\OneToMany(targetEntity: NotifyCall::class, cascade: ['all'], mappedBy: 'notify', orphanRemoval: true)]
+    /** @var Collection<int, NotifyCall> */
+    #[ORM\OneToMany(targetEntity: NotifyCall::class, mappedBy: 'notify', cascade: ['all'], orphanRemoval: true)]
     #[Assert\Valid]
-    protected Collection|array|null $calls;
+    protected Collection $calls;
 
     /**
      * Notify constructor.
@@ -267,15 +268,12 @@ class Notify
         return $this;
     }
 
-    /**
-     * @return string
-     */
-    public function getSendAgain(): bool|string|null
+    public function getSendAgain(): ?bool
     {
         return $this->sendAgain;
     }
 
-    public function setSendAgain(bool|string|null $sendAgain): self
+    public function setSendAgain(?bool $sendAgain): self
     {
         $this->sendAgain = $sendAgain;
 
@@ -283,19 +281,19 @@ class Notify
     }
 
     /**
-     * @return ArrayCollection|NotifyCall[]
+     * @return Collection<int, NotifyCall>
      */
-    public function getCalls(): Collection|array|null
+    public function getCalls(): Collection
     {
         return $this->calls;
     }
 
     /**
-     * @param ArrayCollection|NotifyCall[] $calls
+     * @param null|Collection<int, NotifyCall>|list<NotifyCall> $calls
      */
     public function setCalls(Collection|array|null $calls): self
     {
-        $this->calls = $calls;
+        $this->calls = $calls instanceof Collection ? $calls : new ArrayCollection($calls ?? []);
 
         return $this;
     }
