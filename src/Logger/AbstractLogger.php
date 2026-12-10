@@ -17,7 +17,6 @@ use Symfony\Component\Security\Core\User\UserInterface;
 use Throwable;
 
 use function is_array;
-use function is_object;
 
 class AbstractLogger
 {
@@ -60,6 +59,8 @@ class AbstractLogger
 
     /**
      * Kontextus információk, minden ami globálisan elérhető.
+     *
+     * @return array<string, mixed>
      */
     protected function getContextOptions(): array
     {
@@ -91,16 +92,21 @@ class AbstractLogger
 
     /**
      * A user osztálya (Doctrine proxy esetén a valódi), hogy a user_id-hoz tartozó tábla azonosítható legyen.
+     *
+     * @return class-string
      */
     protected function getRealClass(object $object): string
     {
         return ClassUtils::getClass($object);
     }
 
-    protected function getEntityData($object): array
+    /**
+     * @return array{class: null|class-string, table: null|string, key: null|string}
+     */
+    protected function getEntityData(?object $object): array
     {
         $em = $this->getEntityManager();
-        if (is_object($object)) {
+        if (null !== $object) {
             $metaData = $em->getClassMetadata($object::class);
             $objClass = $metaData->getName();
 
@@ -123,7 +129,10 @@ class AbstractLogger
         return ['class' => $objClass, 'table' => $table, 'key' => $fk];
     }
 
-    protected function setObject(ObjectLogInterface $log, $object): array
+    /**
+     * @return array{class: null|class-string, table: null|string, key: null|string}
+     */
+    protected function setObject(ObjectLogInterface $log, ?object $object): array
     {
         $data = $this->getEntityData($object);
         ['class' => $objClass, 'table' => $table, 'key' => $fk] = $data;

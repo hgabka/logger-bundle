@@ -24,6 +24,7 @@ use function is_object;
 
 class ExceptionNotifier
 {
+    /** @var null|array<string, mixed> */
     protected ?array $config = null;
 
     /**
@@ -39,6 +40,9 @@ class ExceptionNotifier
     ) {
     }
 
+    /**
+     * @param array<string, mixed> $config
+     */
     public function setConfig(array $config): self
     {
         $this->config = $config;
@@ -306,6 +310,9 @@ class ExceptionNotifier
         $this->sendWarningMail($message, $body);
     }
 
+    /**
+     * @return list<string>
+     */
     protected function getTraceArray(Throwable $exception): array
     {
         return explode("\n", $exception->getTraceAsString());
@@ -316,6 +323,9 @@ class ExceptionNotifier
         return sha1(implode('|', $this->entityToArray($notify)));
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function entityToArray(Notify $entity): array
     {
         $md = $this->getEntityManager()->getClassMetadata($entity::class);

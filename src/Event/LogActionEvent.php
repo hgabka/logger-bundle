@@ -14,8 +14,10 @@ class LogActionEvent extends Event
 
     protected ?string $type = null;
 
+    /** @var null|array<string, mixed> */
     protected ?array $parameters = null;
 
+    /** @var null|array<string, mixed>|object|string */
     protected array|object|string|null $extraParameters = null;
 
     protected ?string $priority = null;
@@ -34,11 +36,17 @@ class LogActionEvent extends Event
         return $this;
     }
 
+    /**
+     * @return null|array<string, mixed>
+     */
     public function getParameters(): ?array
     {
         return $this->parameters;
     }
 
+    /**
+     * @param null|array<string, mixed> $parameters
+     */
     public function setParameters(?array $parameters): static
     {
         $this->parameters = $parameters;
@@ -58,11 +66,17 @@ class LogActionEvent extends Event
         return $this;
     }
 
+    /**
+     * @return null|array<string, mixed>|object|string
+     */
     public function getExtraParameters(): array|object|string|null
     {
         return $this->extraParameters;
     }
 
+    /**
+     * @param null|array<string, mixed>|object|string $extraParameters
+     */
     public function setExtraParameters(array|object|string|null $extraParameters): static
     {
         $this->extraParameters = $extraParameters;

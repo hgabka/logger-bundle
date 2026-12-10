@@ -18,86 +18,86 @@ class LogColumn
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     protected ?int $id = null;
 
-    #[ORM\Column(type: Types::STRING, name: 'ident', nullable: true)]
+    #[ORM\Column(name: 'ident', type: Types::STRING, nullable: true)]
     protected ?string $ident = null;
 
-    #[ORM\Column(type: Types::INTEGER, name: 'user_id', nullable: true)]
+    #[ORM\Column(name: 'user_id', type: Types::INTEGER, nullable: true)]
     protected ?int $userId = null;
 
-    #[ORM\Column(type: Types::INTEGER, name: 'original_user_id', nullable: true)]
+    #[ORM\Column(name: 'original_user_id', type: Types::INTEGER, nullable: true)]
     protected ?int $originalUserId = null;
 
-    #[ORM\Column(type: Types::STRING, name: 'user_class', nullable: true)]
+    #[ORM\Column(name: 'user_class', type: Types::STRING, nullable: true)]
     protected ?string $userClass = null;
 
-    #[ORM\Column(type: Types::STRING, name: 'original_user_class', nullable: true)]
+    #[ORM\Column(name: 'original_user_class', type: Types::STRING, nullable: true)]
     protected ?string $originalUserClass = null;
 
-    #[ORM\Column(type: Types::STRING, name: 'username', nullable: true)]
+    #[ORM\Column(name: 'username', type: Types::STRING, nullable: true)]
     protected ?string $username = null;
 
-    #[ORM\Column(type: Types::STRING, name: 'original_username', nullable: true)]
+    #[ORM\Column(name: 'original_username', type: Types::STRING, nullable: true)]
     protected ?string $originalUsername = null;
 
-    #[ORM\Column(type: Types::STRING, name: 'table_name', nullable: true)]
+    #[ORM\Column(name: 'table_name', type: Types::STRING, nullable: true)]
     protected ?string $table = null;
 
-    #[ORM\Column(type: Types::STRING, name: 'entity_class', nullable: true)]
+    #[ORM\Column(name: 'entity_class', type: Types::STRING, nullable: true)]
     protected ?string $class = null;
 
-    #[ORM\Column(type: Types::STRING, name: 'column_name', nullable: true)]
+    #[ORM\Column(name: 'column_name', type: Types::STRING, nullable: true)]
     protected ?string $column = null;
 
-    #[ORM\Column(type: Types::STRING, name: 'field_name', nullable: true)]
+    #[ORM\Column(name: 'field_name', type: Types::STRING, nullable: true)]
     protected ?string $field = null;
 
-    #[ORM\Column(type: Types::STRING, name: 'foreign_id', nullable: true)]
+    #[ORM\Column(name: 'foreign_id', type: Types::STRING, nullable: true)]
     protected ?string $foreignId = null;
 
-    #[ORM\Column(type: 'hg_utils_longblob', name: 'old_value', nullable: true)]
+    #[ORM\Column(name: 'old_value', type: 'hg_utils_longblob', nullable: true)]
     protected ?string $oldValue = null;
 
-    #[ORM\Column(type: 'hg_utils_longblob', name: 'new_value', nullable: true)]
+    #[ORM\Column(name: 'new_value', type: 'hg_utils_longblob', nullable: true)]
     protected ?string $newValue = null;
 
-    #[ORM\Column(type: Types::STRING, name: 'mod_type', nullable: true)]
+    #[ORM\Column(name: 'mod_type', type: Types::STRING, nullable: true)]
     protected ?string $modType = null;
 
-    #[ORM\Column(type: Types::TEXT, name: 'entity_data', nullable: true)]
+    #[ORM\Column(name: 'entity_data', type: Types::TEXT, nullable: true)]
     protected ?string $data = null;
 
-    #[ORM\Column(type: Types::STRING, name: 'session_id', nullable: true)]
+    #[ORM\Column(name: 'session_id', type: Types::STRING, nullable: true)]
     protected ?string $sessionId = null;
 
-    #[ORM\Column(type: Types::STRING, name: 'controller', nullable: true)]
+    #[ORM\Column(name: 'controller', type: Types::STRING, nullable: true)]
     protected ?string $controller = null;
 
-    #[ORM\Column(type: Types::TEXT, name: 'request_uri', nullable: true)]
+    #[ORM\Column(name: 'request_uri', type: Types::TEXT, nullable: true)]
     protected ?string $requestUri = null;
 
-    #[ORM\Column(type: Types::STRING, name: 'client_ip', nullable: true)]
+    #[ORM\Column(name: 'client_ip', type: Types::STRING, nullable: true)]
     protected ?string $clientIp = null;
 
-    #[ORM\Column(type: Types::TEXT, name: 'user_agent', nullable: true)]
+    #[ORM\Column(name: 'user_agent', type: Types::TEXT, nullable: true)]
     protected ?string $userAgent = null;
 
-    #[ORM\Column(type: Types::TEXT, name: 'post', nullable: true)]
+    #[ORM\Column(name: 'post', type: Types::TEXT, nullable: true)]
     protected ?string $post = null;
 
-    #[ORM\Column(type: Types::TEXT, name: 'request_attributes', nullable: true)]
+    #[ORM\Column(name: 'request_attributes', type: Types::TEXT, nullable: true)]
     protected ?string $requestAttributes = null;
 
-    #[ORM\Column(type: Types::STRING, name: 'method', nullable: true)]
+    #[ORM\Column(name: 'method', type: Types::STRING, nullable: true)]
     protected ?string $method = null;
 
-    #[ORM\Column(type: Types::TEXT, name: 'note', nullable: true)]
+    #[ORM\Column(name: 'note', type: Types::TEXT, nullable: true)]
     protected ?string $note = null;
 
-    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, name: 'created_at')]
+    #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE)]
     #[Gedmo\Timestampable(on: 'create')]
     protected ?DateTimeImmutable $createdAt = null;
 
-    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, name: 'updated_at')]
+    #[ORM\Column(name: 'updated_at', type: Types::DATETIME_IMMUTABLE)]
     #[Gedmo\Timestampable(on: 'update')]
     protected ?DateTimeImmutable $updatedAt = null;
 

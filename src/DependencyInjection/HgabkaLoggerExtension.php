@@ -2,6 +2,7 @@
 
 namespace Hgabka\LoggerBundle\DependencyInjection;
 
+use Exception;
 use Hgabka\LoggerBundle\Helper\ExceptionNotifier;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -17,6 +18,8 @@ class HgabkaLoggerExtension extends Extension
 {
     /**
      * {@inheritdoc}
+     *
+     * @throws Exception
      */
     public function load(array $configs, ContainerBuilder $container): void
     {
