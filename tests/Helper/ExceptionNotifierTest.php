@@ -2,6 +2,7 @@
 
 namespace Hgabka\LoggerBundle\Tests\Helper;
 
+use RuntimeException;
 use Doctrine\Bundle\DoctrineBundle\Registry;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
@@ -112,7 +113,7 @@ class ExceptionNotifierTest extends TestCase
 
     public function testTriggerDoesNothingWhenEverythingIsDisabled(): void
     {
-        $this->notifier(self::config('never', 'never'))->trigger(new \RuntimeException('boom'));
+        $this->notifier(self::config('never', 'never'))->trigger(new RuntimeException('boom'));
 
         $this->assertSame([], $this->sent);
     }
@@ -121,7 +122,7 @@ class ExceptionNotifierTest extends TestCase
     {
         $notifier = $this->notifier(self::config('always', 'never'));
 
-        $notifier->trigger(new \RuntimeException('boom'));
+        $notifier->trigger(new RuntimeException('boom'));
 
         $this->assertCount(1, $this->sent);
         $mail = $this->sent[0];
@@ -209,7 +210,7 @@ class ExceptionNotifierTest extends TestCase
         $_SERVER['REDIRECT_URL'] = "/x/\xC0\xA7\xC0\xA2%2e";
         $_SERVER['REQUEST_URI'] = "/x?q=\xC0\xA7\xC0\xA2";
         try {
-            $notifier->trigger(new \RuntimeException("bad \xC0\xA7 input"));
+            $notifier->trigger(new RuntimeException("bad \xC0\xA7 input"));
         } finally {
             [$_SERVER['REDIRECT_URL'], $_SERVER['REQUEST_URI']] = $old;
         }

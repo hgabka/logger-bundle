@@ -2,6 +2,7 @@
 
 namespace Hgabka\LoggerBundle\Tests\Helper;
 
+use function strlen;
 use Hgabka\LoggerBundle\Helper\TextTruncator;
 use PHPUnit\Framework\TestCase;
 
@@ -17,7 +18,7 @@ class TextTruncatorTest extends TestCase
     public function testLongIsCutWithoutBreakingUtf8(): void
     {
         $res = TextTruncator::truncate(str_repeat('ő', 50000));
-        $this->assertLessThanOrEqual(TextTruncator::MAX_LENGTH, \strlen($res));
+        $this->assertLessThanOrEqual(TextTruncator::MAX_LENGTH, strlen($res));
         $this->assertTrue(mb_check_encoding($res, 'UTF-8'));
     }
 
