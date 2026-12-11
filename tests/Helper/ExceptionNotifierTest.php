@@ -193,14 +193,14 @@ class ExceptionNotifierTest extends TestCase
         $utils = $this->createStub(HgabkaUtils::class);
         $utils->method('getHost')->willReturn('example.test');
 
-        $notifier = (new ExceptionNotifier(
+        $notifier = new ExceptionNotifier(
             $registry,
             $this->createStub(MailerInterface::class),
             new RequestStack(),
             $this->createStub(ExceptionLogger::class),
             $utils,
             false
-        ))->setConfig([
+        )->setConfig([
             'logging' => ['enabled' => 'always', 'type' => ['debug' => 'database', 'prod' => 'database']],
             'mails' => ['enabled' => 'never'],
         ]);

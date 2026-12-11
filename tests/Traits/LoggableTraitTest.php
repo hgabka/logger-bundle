@@ -93,7 +93,7 @@ class LoggableTraitTest extends TestCase
 
     public function testLogFormErrorsStartsAnErrorActionAndLogsFormErrors(): void
     {
-        $form = (new FormFactoryBuilder())->getFormFactory()->createBuilder(FormType::class)->add('name', TextType::class)->getForm();
+        $form = new FormFactoryBuilder()->getFormFactory()->createBuilder(FormType::class)->add('name', TextType::class)->getForm();
 
         $this->subject->logFormErrors('form.save', [], $form);
 

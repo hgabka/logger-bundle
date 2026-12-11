@@ -224,7 +224,7 @@ class ActionLoggerTest extends TestCase
             ['ROLE_USER'],
         ));
         $logger = $this->logger();
-        (new \ReflectionProperty($logger, 'tokenStorage'))->setValue($logger, $storage);
+        new \ReflectionProperty($logger, 'tokenStorage')->setValue($logger, $storage);
 
         $logger->log('type', 'msg');
 

@@ -15,7 +15,7 @@ class ConfigurationTest extends TestCase
         $container = new ContainerBuilder();
         $container->setParameter('kernel.logs_dir', '/var/logs');
 
-        return (new Processor())->processConfiguration(new Configuration($container), [$config]);
+        return new Processor()->processConfiguration(new Configuration($container), [$config]);
     }
 
     public function testDefaults(): void
