@@ -2,6 +2,10 @@
 
 namespace Hgabka\LoggerBundle\Tests\Logger;
 
+use DateTime;
+use DateTimeImmutable;
+use ReflectionMethod;
+use Stringable;
 use Doctrine\Bundle\DoctrineBundle\Registry;
 use Doctrine\ORM\EntityManager;
 use Hgabka\LoggerBundle\Entity\LogColumn;
@@ -42,7 +46,7 @@ class ColumnLoggerTest extends TestCase
 
     private function convert(mixed $value, ?string $type): string
     {
-        return new \ReflectionMethod(ColumnLogger::class, 'convertValue')->invoke($this->logger(), $value, $type);
+        return new ReflectionMethod(ColumnLogger::class, 'convertValue')->invoke($this->logger(), $value, $type);
     }
 
     #[DataProvider('values')]
@@ -61,10 +65,10 @@ class ColumnLoggerTest extends TestCase
             'boolean column is translated (yes)' => [true, 'boolean', 'logger:hgabka_logger.log_value.yes'],
             'boolean column is translated (no)' => [0, 'boolean', 'logger:hgabka_logger.log_value.no'],
             'integer' => ['42', 'integer', '42'],
-            'datetime' => [new \DateTime('2024-03-05 10:11:12'), 'datetime', '2024-03-05 10:11:12'],
-            'date' => [new \DateTimeImmutable('2024-03-05 10:11:12'), 'date', '2024-03-05'],
+            'datetime' => [new DateTime('2024-03-05 10:11:12'), 'datetime', '2024-03-05 10:11:12'],
+            'date' => [new DateTimeImmutable('2024-03-05 10:11:12'), 'date', '2024-03-05'],
             'entity is logged by short class and id' => [new LoggedEntityStub(7), null, 'LoggedEntityStub#7'],
-            'stringable' => [new class() implements \Stringable {
+            'stringable' => [new class() implements Stringable {
                 public function __toString(): string
                 {
                     return 'Név';
@@ -99,7 +103,7 @@ class ColumnLoggerTest extends TestCase
     private function fill(ColumnLogger $logger): LogColumn
     {
         $log = new LogColumn();
-        new \ReflectionMethod(ColumnLogger::class, 'setLogFields')->invoke($logger, $log);
+        new ReflectionMethod(ColumnLogger::class, 'setLogFields')->invoke($logger, $log);
 
         return $log;
     }

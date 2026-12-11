@@ -2,6 +2,7 @@
 
 namespace Hgabka\LoggerBundle\Tests\EventListener;
 
+use stdClass;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\Event\OnFlushEventArgs;
 use Doctrine\ORM\Mapping\ClassMetadata;
@@ -34,7 +35,7 @@ class ColumnLogListenerTest extends TestCase
         $inserted = $this->loggable();
         $updated = $this->loggable();
         $deleted = $this->loggable();
-        $plain = new \stdClass();
+        $plain = new stdClass();
 
         $uow = $this->createMock(UnitOfWork::class);
         $uow->method('getScheduledEntityInsertions')->willReturn([$inserted, $plain]);

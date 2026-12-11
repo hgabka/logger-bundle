@@ -2,6 +2,10 @@
 
 namespace Hgabka\LoggerBundle\Tests\Logger;
 
+use LogicException;
+use ReflectionProperty;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
+use Symfony\Component\Security\Core\User\InMemoryUser;
 use Doctrine\Bundle\DoctrineBundle\Registry;
 use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\LoggerBundle\Entity\LogAction;
@@ -160,11 +164,11 @@ class ActionLoggerTest extends TestCase
         try {
             $logger->update();
             $this->fail('update() without start() must fail');
-        } catch (\LogicException $e) {
+        } catch (LogicException $e) {
             $this->assertStringContainsString('start()', $e->getMessage());
         }
 
-        $this->expectException(\LogicException::class);
+        $this->expectException(LogicException::class);
         $logger->done();
     }
 
@@ -218,18 +222,18 @@ class ActionLoggerTest extends TestCase
     public function testAUserWithoutAnIdMethodIsLoggedWithoutAnId(): void
     {
         $storage = new TokenStorage();
-        $storage->setToken(new \Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken(
-            new \Symfony\Component\Security\Core\User\InMemoryUser('jane', null, ['ROLE_USER']),
+        $storage->setToken(new UsernamePasswordToken(
+            new InMemoryUser('jane', null, ['ROLE_USER']),
             'main',
             ['ROLE_USER'],
         ));
         $logger = $this->logger();
-        new \ReflectionProperty($logger, 'tokenStorage')->setValue($logger, $storage);
+        new ReflectionProperty($logger, 'tokenStorage')->setValue($logger, $storage);
 
         $logger->log('type', 'msg');
 
         $this->assertNull($this->persisted[0]->getUserId());
         $this->assertSame('jane', $this->persisted[0]->getUsername());
-        $this->assertSame(\Symfony\Component\Security\Core\User\InMemoryUser::class, $this->persisted[0]->getUserClass());
+        $this->assertSame(InMemoryUser::class, $this->persisted[0]->getUserClass());
     }
 }

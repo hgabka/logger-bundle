@@ -2,6 +2,7 @@
 
 namespace Hgabka\LoggerBundle\Tests\EventListener;
 
+use stdClass;
 use Hgabka\LoggerBundle\Event\LogActionEvent;
 use Hgabka\LoggerBundle\EventListener\ActionLogSubscriber;
 use Hgabka\LoggerBundle\Logger\ActionLogger;
@@ -13,7 +14,7 @@ class ActionLogSubscriberTest extends TestCase
     {
         $event = new LogActionEvent();
 
-        return $event->setType('t')->setParameters(['p'])->setObject($o = new \stdClass())->setPriority('INFO')->setExtraParameters('x');
+        return $event->setType('t')->setParameters(['p'])->setObject($o = new stdClass())->setPriority('INFO')->setExtraParameters('x');
     }
 
     public function testSubscribedEvents(): void

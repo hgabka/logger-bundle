@@ -2,6 +2,7 @@
 
 namespace Hgabka\LoggerBundle\Tests\Traits;
 
+use stdClass;
 use Hgabka\LoggerBundle\Event\LogActionEvent;
 use Hgabka\LoggerBundle\Traits\LoggableTrait;
 use Monolog\Level;
@@ -42,7 +43,7 @@ class LoggableTraitTest extends TestCase
 
     public function testLogStartDispatchesStartEventWithDefaults(): void
     {
-        $object = new \stdClass();
+        $object = new stdClass();
         $this->subject->logStart('order.save', ['%id%' => 1], $object);
 
         [$name, $event] = $this->received[0];

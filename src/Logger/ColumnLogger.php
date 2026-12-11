@@ -17,6 +17,8 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
+use function is_object;
+
 use const JSON_UNESCAPED_UNICODE;
 
 class ColumnLogger extends AbstractLogger
@@ -93,7 +95,7 @@ class ColumnLogger extends AbstractLogger
                 ->setData(json_encode($entityData, JSON_UNESCAPED_UNICODE) ?: null)
             ;
             $this->setLogFields($log);
-            if ($originalUser && \is_object($originalUser)) {
+            if ($originalUser && is_object($originalUser)) {
                 $log->setNote('Impersonated (original user: ' . $context[self::OPT_ORIGINAL_USERNAME] . ')');
             }
             $logs[] = $log;
