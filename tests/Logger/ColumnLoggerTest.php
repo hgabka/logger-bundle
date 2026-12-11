@@ -42,7 +42,7 @@ class ColumnLoggerTest extends TestCase
 
     private function convert(mixed $value, ?string $type): string
     {
-        return (new \ReflectionMethod(ColumnLogger::class, 'convertValue'))->invoke($this->logger(), $value, $type);
+        return new \ReflectionMethod(ColumnLogger::class, 'convertValue')->invoke($this->logger(), $value, $type);
     }
 
     #[DataProvider('values')]
@@ -99,7 +99,7 @@ class ColumnLoggerTest extends TestCase
     private function fill(ColumnLogger $logger): LogColumn
     {
         $log = new LogColumn();
-        (new \ReflectionMethod(ColumnLogger::class, 'setLogFields'))->invoke($logger, $log);
+        new \ReflectionMethod(ColumnLogger::class, 'setLogFields')->invoke($logger, $log);
 
         return $log;
     }

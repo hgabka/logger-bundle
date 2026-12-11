@@ -13,7 +13,7 @@ class ExtensionTest extends TestCase
     {
         $container = new ContainerBuilder();
         $container->setParameter('kernel.logs_dir', '/var/logs');
-        (new HgabkaLoggerExtension())->load([$config], $container);
+        new HgabkaLoggerExtension()->load([$config], $container);
 
         return $container;
     }

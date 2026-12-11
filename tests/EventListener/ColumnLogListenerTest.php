@@ -57,7 +57,7 @@ class ColumnLogListenerTest extends TestCase
         $em->expects($this->exactly(3))->method('persist')->with($log);
         $uow->expects($this->exactly(3))->method('computeChangeSet');
 
-        (new ColumnLogListener($logger))->onFlush(new OnFlushEventArgs($em));
+        new ColumnLogListener($logger)->onFlush(new OnFlushEventArgs($em));
 
         $this->assertSame(
             [
