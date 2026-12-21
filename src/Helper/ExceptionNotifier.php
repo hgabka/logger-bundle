@@ -174,7 +174,10 @@ class ExceptionNotifier
         }
     }
 
-    public function sendWarningMail(string $message, string $body, ?string $subject = null): void
+    /**
+     * @param null|list<string> $recipients who gets the mail; null: the recipients of the notifier configuration
+     */
+    public function sendWarningMail(string $message, string $body, ?string $subject = null, ?array $recipients = null): void
     {
         $mailer = $this->mailer;
         $width = 1200;
@@ -202,7 +205,9 @@ class ExceptionNotifier
         $fromName = $this->config['mails']['from_name'] ?? 'hgLoggerBundle';
         $fromEmail = $this->config['mails']['from_mail'] ?? 'info@hgnotifier.com';
 
-        $to = !isset($this->config['mails']['recipients']) ? 'hgabka@gmail.com' : $this->config['mails']['recipients'];
+        $to = null !== $recipients && [] !== $recipients
+            ? $recipients
+            : (!isset($this->config['mails']['recipients']) ? 'hgabka@gmail.com' : $this->config['mails']['recipients']);
 
         if (null === $subject) {
             $subject = $this->config['mails']['subject'] ??
