@@ -164,6 +164,25 @@ class ExceptionNotifierTest extends TestCase
         $this->assertSame('Custom example.test', $this->sent[0]->getSubject());
     }
 
+    public function testWarningMailCanGoToOtherRecipientsThanTheConfigured(): void
+    {
+        $notifier = $this->notifier(self::config());
+
+        $notifier->sendWarningMail('m', 'b', null, ['ops@example.com', 'noc@example.com']);
+
+        $this->assertSame(['ops@example.com', 'noc@example.com'], array_map(static fn ($a): string => $a->getAddress(), $this->sent[0]->getTo()));
+    }
+
+    public function testWarningMailWithNoRecipientsGivenGoesToTheConfiguredOnes(): void
+    {
+        $notifier = $this->notifier(self::config());
+
+        $notifier->sendWarningMail('m', 'b', null, []);
+
+        $this->assertNotEmpty($this->sent[0]->getTo());
+        $this->assertNotSame('ops@example.com', $this->sent[0]->getTo()[0]->getAddress());
+    }
+
     public function testReturnPathDefaultsToFromAddress(): void
     {
         $this->notifier(self::config())->sendWarningMail('m', 'b');

@@ -68,7 +68,7 @@ hgabka_logger:
 
 ### Kivételek
 
-Nincs teendő: az `ExceptionListener` a `kernel.exception` eseményre feliratkozik, és az `ExceptionNotifier::trigger()` a beállítások szerint fájlba (`ExceptionLogger`, `ExceptionLogFormatter`) és/vagy adatbázisba (`Notify` + `NotifyCall` – egy hibához több előfordulás) menti, ill. emailt küld. Egyedi figyelmeztető levél: `ExceptionNotifier::sendWarningMail($message, $body, $subject = null)`.
+Nincs teendő: az `ExceptionListener` a `kernel.exception` eseményre feliratkozik, és az `ExceptionNotifier::trigger()` a beállítások szerint fájlba (`ExceptionLogger`, `ExceptionLogFormatter`) és/vagy adatbázisba (`Notify` + `NotifyCall` – egy hibához több előfordulás) menti, ill. emailt küld. Egyedi figyelmeztető levél: `ExceptionNotifier::sendWarningMail($message, $body, $subject = null, $recipients = null)` (a `$recipients` tömb a beállított címzettek helyett kapja a levelet; a küldés kapcsolóját, `mails.enabled`, ez nem nézi: azt a hívó ellenőrizze az `isMailSendingEnabled()`-del).
 
 ### Akciók
 
@@ -176,3 +176,7 @@ A `hgabka/utils-bundle` minimum verziója `^8.2`.
 ## 8.10.0
 
 - Kódkarbantartás: PHPStan 5-7. szint hibamentes, importok, `new` zárójelek nélkül.
+
+## 8.11.0
+
+- Új: `ExceptionNotifier::sendWarningMail()` negyedik paramétere, `$recipients`: a levelet a beállított címzettek helyett (egy üres tömb vagy `null` esetén azok mellett nem, azok helyett) a megadott címekre küldi. A `hgabka/cron-bundle` használja, hogy a feladatok hibáiról külön címzetteknek is szólhasson.
