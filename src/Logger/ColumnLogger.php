@@ -6,12 +6,16 @@ use DateTimeInterface;
 use Doctrine\Bundle\DoctrineBundle\Registry;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\MappingException;
+use Gedmo\Exception\UnsupportedObjectManagerException;
 use Gedmo\Tool\Wrapper\AbstractWrapper;
 use Hgabka\LoggerBundle\Entity\LogColumn;
 use Hgabka\LoggerBundle\Helper\LoggableEntityInterface;
 use Hgabka\LoggerBundle\Helper\TextTruncator;
+use InvalidArgumentException;
 use ReflectionClass;
+use RuntimeException;
 use Stringable;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
@@ -49,6 +53,12 @@ class ColumnLogger extends AbstractLogger
      *
      * @param string                    $action     LogColumnPeer::MOD_TYPE_* konstansok
      * @param null|array<string, mixed> $changeData mezőnév => [régi érték, új érték]
+     *
+     * @throws MappingException
+     * @throws UnsupportedObjectManagerException
+     * @throws BadRequestException
+     * @throws InvalidArgumentException
+     * @throws RuntimeException
      *
      * @return list<LogColumn>
      */
@@ -155,6 +165,10 @@ class ColumnLogger extends AbstractLogger
         return $logs;
     }
 
+    /**
+     * @throws BadRequestException
+     * @throws RuntimeException
+     */
     protected function setLogFields(LogColumn $log): void
     {
         $request = $this->requestStack->getCurrentRequest();
@@ -179,6 +193,9 @@ class ColumnLogger extends AbstractLogger
         ;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     protected function convertValue(mixed $value, ?string $type): string
     {
         if ($value instanceof DateTimeInterface) {

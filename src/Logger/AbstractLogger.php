@@ -5,9 +5,12 @@ namespace Hgabka\LoggerBundle\Logger;
 use Doctrine\Bundle\DoctrineBundle\Registry;
 use Doctrine\Common\Util\ClassUtils;
 use Doctrine\ORM\EntityManagerInterface;
+use Gedmo\Exception\UnsupportedObjectManagerException;
 use Gedmo\Tool\Wrapper\AbstractWrapper;
 use Hgabka\LoggerBundle\Entity\ObjectLogInterface;
+use InvalidArgumentException;
 use LogicException;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
@@ -60,6 +63,8 @@ class AbstractLogger
     /**
      * Kontextus információk, minden ami globálisan elérhető.
      *
+     * @throws RuntimeException
+     *
      * @return array<string, mixed>
      */
     protected function getContextOptions(): array
@@ -101,6 +106,9 @@ class AbstractLogger
     }
 
     /**
+     * @throws UnsupportedObjectManagerException
+     * @throws LogicException
+     *
      * @return array{class: null|class-string, table: null|string, key: null|string}
      */
     protected function getEntityData(?object $object): array
@@ -130,6 +138,9 @@ class AbstractLogger
     }
 
     /**
+     * @throws UnsupportedObjectManagerException
+     * @throws LogicException
+     *
      * @return array{class: null|class-string, table: null|string, key: null|string}
      */
     protected function setObject(ObjectLogInterface $log, ?object $object): array
@@ -164,6 +175,10 @@ class AbstractLogger
         return null !== $user && method_exists($user, 'getId') ? $user->getId() : null;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     */
     private function getEntityManager(): EntityManagerInterface
     {
         $em = $this->doctrine->getManager();

@@ -11,7 +11,7 @@ use const JSON_PARTIAL_OUTPUT_ON_ERROR;
  * A log mezok TEXT tipusuak (max 65535 bajt); STRICT sql_mode-ban a hosszabb ertek
  * "Data too long" hibat okozna (pl. base64 kepet tartalmazo POST), ezert csonkoljuk.
  */
-final class TextTruncator
+final readonly class TextTruncator
 {
     public const int MAX_LENGTH = 65000;
 

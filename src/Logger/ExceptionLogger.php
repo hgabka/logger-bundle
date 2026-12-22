@@ -2,6 +2,7 @@
 
 namespace Hgabka\LoggerBundle\Logger;
 
+use InvalidArgumentException;
 use Monolog\Formatter\FormatterInterface;
 use Monolog\Handler\StreamHandler;
 use Monolog\Logger;
@@ -11,6 +12,9 @@ class ExceptionLogger
 {
     protected ?LoggerInterface $logger = null;
 
+    /**
+     * @throws InvalidArgumentException
+     */
     public function __construct(Logger $logger, FormatterInterface $formatter, ?string $path)
     {
         $this->logger = $logger;

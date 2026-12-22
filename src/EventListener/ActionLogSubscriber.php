@@ -4,7 +4,10 @@ namespace Hgabka\LoggerBundle\EventListener;
 
 use Hgabka\LoggerBundle\Event\LogActionEvent;
 use Hgabka\LoggerBundle\Logger\ActionLogger;
+use LogicException;
+use RuntimeException;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 
 readonly class ActionLogSubscriber implements EventSubscriberInterface
 {
@@ -25,21 +28,41 @@ readonly class ActionLogSubscriber implements EventSubscriberInterface
         ];
     }
 
+    /**
+     * @throws BadRequestException
+     * @throws LogicException
+     * @throws RuntimeException
+     */
     public function onStart(LogActionEvent $event): void
     {
         $this->logger->start($event->getType(), $event->getParameters(), $event->getObject(), $event->getExtraParameters());
     }
 
+    /**
+     * @throws LogicException
+     * @throws BadRequestException
+     * @throws RuntimeException
+     */
     public function onUpdate(LogActionEvent $event): void
     {
         $this->logger->update($event->getParameters(), $event->getObject(), $event->getPriority(), $event->getExtraParameters());
     }
 
+    /**
+     * @throws LogicException
+     * @throws BadRequestException
+     * @throws RuntimeException
+     */
     public function onDone(): void
     {
         $this->logger->done();
     }
 
+    /**
+     * @throws BadRequestException
+     * @throws LogicException
+     * @throws RuntimeException
+     */
     public function onLog(LogActionEvent $event): void
     {
         $this->logger->log($event->getType(), $event->getParameters(), $event->getObject(), $event->getPriority(), $event->getExtraParameters());

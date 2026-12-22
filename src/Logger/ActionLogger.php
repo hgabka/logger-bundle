@@ -7,8 +7,11 @@ use Doctrine\Bundle\DoctrineBundle\Registry;
 use Hgabka\LoggerBundle\Entity\LogAction;
 use Hgabka\LoggerBundle\Event\LogActionEvent;
 use Hgabka\LoggerBundle\Helper\TextTruncator;
+use InvalidArgumentException;
 use LogicException;
 use Monolog\Level;
+use RuntimeException;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
@@ -39,6 +42,10 @@ class ActionLogger extends AbstractLogger
      *
      * @param null|array<string, mixed>|string             $i18nParamsOrMessage String esetén ez lesz a szöveg
      * @param null|null|array<string, mixed>|object|string $extraParameters
+     *
+     * @throws BadRequestException
+     * @throws LogicException
+     * @throws RuntimeException
      */
     public function start(?string $type, array|string|null $i18nParamsOrMessage = null, ?object $object = null, array|object|string|null $extraParameters = null): ?static
     {
@@ -57,6 +64,10 @@ class ActionLogger extends AbstractLogger
      *
      * @param null|array<string, mixed>|string             $i18nParamsOrMessage String esetén ez lesz a szöveg
      * @param null|null|array<string, mixed>|object|string $extraParameters
+     *
+     * @throws LogicException
+     * @throws BadRequestException
+     * @throws RuntimeException
      */
     public function update(array|string|null $i18nParamsOrMessage = null, ?object $object = null, ?string $priority = null, array|object|string|null $extraParameters = null): ?static
     {
@@ -86,6 +97,10 @@ class ActionLogger extends AbstractLogger
     /**
      * Az elkezdett esemény logolásának befejezése
      * Mindenképp meg kell hívni előtte a start()-ot.
+     *
+     * @throws LogicException
+     * @throws BadRequestException
+     * @throws RuntimeException
      */
     public function done(): ?static
     {
@@ -109,6 +124,10 @@ class ActionLogger extends AbstractLogger
      * @param null|array<string, mixed>|string             $i18nParamsOrMessage String esetén ez lesz a szöveg
      * @param null|string                                  $priority            a Monolog szint neve (pl. INFO, ERROR)
      * @param null|null|array<string, mixed>|object|string $extraParameters
+     *
+     * @throws BadRequestException
+     * @throws LogicException
+     * @throws RuntimeException
      */
     public function log(?string $type, array|string|null $i18nParamsOrMessage = null, ?object $object = null, ?string $priority = null, array|object|string|null $extraParameters = null): static
     {
@@ -123,6 +142,11 @@ class ActionLogger extends AbstractLogger
      * @param null|array<string, mixed>|string             $i18nParamsOrMessage
      * @param null|string                                  $priority            a Monolog szint neve (pl. INFO, ERROR)
      * @param null|null|array<string, mixed>|object|string $extraParameters
+     *
+     * @throws BadRequestException
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     * @throws RuntimeException
      */
     protected function logAction(string $kind, ?string $type, array|string|null $i18nParamsOrMessage = [], ?object $object = null, ?string $priority = null, array|object|string|null $extraParameters = null): ?LogAction
     {

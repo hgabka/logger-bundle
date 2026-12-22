@@ -2,9 +2,11 @@
 
 namespace Hgabka\LoggerBundle\DependencyInjection;
 
+use RuntimeException;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
 
 /**
  * This is the class that validates and merges configuration from your app/config files.
@@ -19,6 +21,9 @@ readonly class Configuration implements ConfigurationInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @throws ParameterNotFoundException
+     * @throws RuntimeException
      */
     public function getConfigTreeBuilder(): TreeBuilder
     {

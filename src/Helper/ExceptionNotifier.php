@@ -3,12 +3,19 @@
 namespace Hgabka\LoggerBundle\Helper;
 
 use Doctrine\Bundle\DoctrineBundle\Registry;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Exception\ORMException;
 use Hgabka\LoggerBundle\Entity\Notify;
 use Hgabka\LoggerBundle\Entity\NotifyCall;
 use Hgabka\LoggerBundle\Logger\ExceptionLogger;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
+use InvalidArgumentException;
 use LogicException;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
+use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
+use Symfony\Component\HttpFoundation\Exception\SuspiciousOperationException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -98,6 +105,15 @@ class ExceptionNotifier
         return $this->isMailSendingEnabled() || $this->isLoggingEnabled();
     }
 
+    /**
+     * @throws ORMException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     * @throws SuspiciousOperationException
+     * @throws UniqueConstraintViolationException
+     * @throws BadRequestException
+     * @throws LogicException
+     */
     public function trigger(Throwable $exception): void
     {
         $error404 = $exception instanceof NotFoundHttpException;
@@ -176,6 +192,10 @@ class ExceptionNotifier
 
     /**
      * @param null|list<string> $recipients who gets the mail; null: the recipients of the notifier configuration
+     *
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     * @throws SuspiciousOperationException
      */
     public function sendWarningMail(string $message, string $body, ?string $subject = null, ?array $recipients = null): void
     {
@@ -275,6 +295,12 @@ class ExceptionNotifier
         $this->logger->getLogger()->info($message);
     }
 
+    /**
+     * @throws BadRequestException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     * @throws SuspiciousOperationException
+     */
     protected function sendMail(Throwable $exception): void
     {
         if (!$this->isMailSendingEnabled()) {
@@ -323,12 +349,17 @@ class ExceptionNotifier
         return explode("\n", $exception->getTraceAsString());
     }
 
+    /**
+     * @throws LogicException
+     */
     protected function getHash(Notify $notify): string
     {
         return sha1(implode('|', $this->entityToArray($notify)));
     }
 
     /**
+     * @throws LogicException
+     *
      * @return array<string, mixed>
      */
     protected function entityToArray(Notify $entity): array
@@ -343,6 +374,10 @@ class ExceptionNotifier
         return $result;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws LogicException
+     */
     private function getEntityManager(): EntityManagerInterface
     {
         $em = $this->doctrine->getManager();

@@ -3,8 +3,12 @@
 namespace Hgabka\LoggerBundle\EventListener;
 
 use Doctrine\ORM\Event\OnFlushEventArgs;
+use Doctrine\ORM\Mapping\MappingException;
+use Gedmo\Exception\UnsupportedObjectManagerException;
 use Hgabka\LoggerBundle\Helper\LoggableEntityInterface;
 use Hgabka\LoggerBundle\Logger\ColumnLogger;
+use InvalidArgumentException;
+use RuntimeException;
 
 readonly class ColumnLogListener
 {
@@ -15,6 +19,12 @@ readonly class ColumnLogListener
     {
     }
 
+    /**
+     * @throws MappingException
+     * @throws UnsupportedObjectManagerException
+     * @throws InvalidArgumentException
+     * @throws RuntimeException
+     */
     public function onFlush(OnFlushEventArgs $eventArgs): void
     {
         $em = $eventArgs->getObjectManager();
