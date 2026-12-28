@@ -45,7 +45,7 @@ class LogActionAdmin extends AbstractLogAdmin
     protected function configureListFields(ListMapper $list): void
     {
         $list
-            ->add('time', null, ['label' => 'hgabka_logger.admin.field.time', 'format' => 'Y-m-d H:i:s', 'sortable' => false])
+            ->add('time', null, ['label' => 'hgabka_logger.admin.field.time', 'template' => '@HgabkaLogger/Admin/list_datetime.html.twig', 'sortable' => false])
             ->add('username', null, ['label' => 'hgabka_logger.admin.field.user', 'sortable' => false])
             ->add('description', null, ['label' => 'hgabka_logger.admin.field.description', 'sortable' => false])
             ->add('class', null, ['label' => 'hgabka_logger.admin.field.entity', 'sortable' => false, 'template' => '@HgabkaLogger/Admin/list_record.html.twig'])
@@ -73,8 +73,8 @@ class LogActionAdmin extends AbstractLogAdmin
     {
         $show
             ->with('default', ['label' => 'hgabka_logger.admin.action.label'])
-            ->add('time', null, ['label' => 'hgabka_logger.admin.field.time', 'format' => 'Y-m-d H:i:s'])
-            ->add('endTime', null, ['label' => 'hgabka_logger.admin.field.end_time', 'format' => 'Y-m-d H:i:s'])
+            ->add('time', null, ['label' => 'hgabka_logger.admin.field.time', 'template' => '@HgabkaLogger/Admin/show_datetime.html.twig'])
+            ->add('endTime', null, ['label' => 'hgabka_logger.admin.field.end_time', 'template' => '@HgabkaLogger/Admin/show_datetime.html.twig'])
             ->add('username', null, ['label' => 'hgabka_logger.admin.field.user'])
             ->add('originalUsername', null, ['label' => 'hgabka_logger.admin.field.original_user'])
             ->add('description', null, ['label' => 'hgabka_logger.admin.field.description'])

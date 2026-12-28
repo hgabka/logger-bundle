@@ -1,0 +1,2 @@
+{% extends '@SonataAdmin/CRUD/base_list_field.html.twig' %}
+{% block field %}{{ value is empty ? '' : value|format_datetime('long', 'medium') }}{% endblock %}

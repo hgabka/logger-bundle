@@ -65,7 +65,7 @@ class LogColumnAdmin extends AbstractLogAdmin
     protected function configureListFields(ListMapper $list): void
     {
         $list
-            ->add('createdAt', null, ['label' => 'hgabka_logger.admin.field.time', 'format' => 'Y-m-d H:i:s', 'sortable' => false])
+            ->add('createdAt', null, ['label' => 'hgabka_logger.admin.field.time', 'template' => '@HgabkaLogger/Admin/list_datetime.html.twig', 'sortable' => false])
             ->add('username', null, ['label' => 'hgabka_logger.admin.field.user', 'sortable' => false])
             ->add('modType', null, ['label' => 'hgabka_logger.admin.field.type', 'sortable' => false, 'template' => '@HgabkaLogger/Admin/list_mod_type.html.twig'])
             ->add('class', null, ['label' => 'hgabka_logger.admin.field.entity', 'sortable' => false, 'template' => '@HgabkaLogger/Admin/list_record.html.twig'])
@@ -110,7 +110,7 @@ class LogColumnAdmin extends AbstractLogAdmin
         // the POST and the request attributes are not shown: they can have passwords in them
         $show
             ->with('default', ['label' => 'hgabka_logger.admin.column.label'])
-            ->add('createdAt', null, ['label' => 'hgabka_logger.admin.field.time', 'format' => 'Y-m-d H:i:s'])
+            ->add('createdAt', null, ['label' => 'hgabka_logger.admin.field.time', 'template' => '@HgabkaLogger/Admin/show_datetime.html.twig'])
             ->add('username', null, ['label' => 'hgabka_logger.admin.field.user'])
             ->add('originalUsername', null, ['label' => 'hgabka_logger.admin.field.original_user'])
             ->add('class', null, ['label' => 'hgabka_logger.admin.field.entity', 'template' => '@HgabkaLogger/Admin/show_record.html.twig'])
