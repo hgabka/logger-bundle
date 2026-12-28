@@ -64,12 +64,13 @@ class ExtensionTest extends TestCase
         }
     }
 
-    public function testThePurgeCommandIsNamedInItsTag(): void
+    public function testThePurgeCommandIsAutoconfigured(): void
     {
-        $tags = $this->load()->getDefinition(PurgeLogsCommand::class)->getTag('console.command');
+        // the tag with the name comes from #[AsCommand]; a bare console.command tag made hgabka/cron-bundle skip the job
+        $definition = $this->load()->getDefinition(PurgeLogsCommand::class);
 
-        // without it hgabka/cron-bundle skips the job
-        $this->assertSame('hgabka:logger:purge', $tags[0]['command'] ?? null);
+        $this->assertTrue($definition->isAutoconfigured());
+        $this->assertFalse($definition->hasTag('console.command'));
     }
 
     public function testListenersAreTagged(): void
