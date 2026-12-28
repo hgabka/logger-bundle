@@ -4,6 +4,7 @@ namespace Hgabka\LoggerBundle\Tests\DependencyInjection;
 
 use Hgabka\LoggerBundle\DependencyInjection\HgabkaLoggerExtension;
 use Hgabka\LoggerBundle\Helper\ExceptionNotifier;
+use Hgabka\LoggerBundle\Helper\LogPurger;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
@@ -38,6 +39,28 @@ class ExtensionTest extends TestCase
         $calls = $container->getDefinition(ExceptionNotifier::class)->getMethodCalls();
         $this->assertSame('setConfig', $calls[0][0]);
         $this->assertSame('never', $calls[0][1][0]['mails']['enabled']);
+    }
+
+    public function testRetentionIsEmptyByDefaultAndInjectedIntoThePurger(): void
+    {
+        $this->assertSame(
+            ['action' => null, 'column' => null, 'exception' => null],
+            $this->load()->getDefinition(LogPurger::class)->getArgument(1)
+        );
+        $this->assertSame(
+            ['column' => 180, 'action' => null, 'exception' => null],
+            $this->load(['retention' => ['action' => null, 'column' => 180]])->getDefinition(LogPurger::class)->getArgument(1)
+        );
+    }
+
+    public function testAdminsAreRegisteredOnlyWhenEnabled(): void
+    {
+        $this->assertFalse($this->load()->hasDefinition('hgabka_logger.admin.log_column'));
+
+        $container = $this->load(['admin' => ['enabled' => true]]);
+        foreach (['hgabka_logger.admin.log_column', 'hgabka_logger.admin.log_action'] as $id) {
+            $this->assertSame('simple', $container->getDefinition($id)->getTag('sonata.admin')[0]['pager_type']);
+        }
     }
 
     public function testListenersAreTagged(): void

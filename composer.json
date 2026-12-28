@@ -70,6 +70,9 @@
         "php": "^8.4",
         "symfony/framework-bundle": "^7.0|^8.0"
     },
+    "suggest": {
+        "sonata-project/doctrine-orm-admin-bundle": "hgabka_logger.admin lists the logs in the admin"
+    },
     "require-dev": {
         "a2lix/translation-form-bundle": "^4.0",
         "doctrine/common": "^3.0",
@@ -78,7 +81,7 @@
         "gedmo/doctrine-extensions": "^3.22",
         "hgabka/acl-bundle": "^7.1|^8.0",
         "hgabka/node-bundle": "^8.15",
-        "hgabka/utils-bundle": "^8.10.0",
+        "hgabka/utils-bundle": "^8.15",
         "monolog/monolog": "^3.0",
         "phpstan/phpstan": "^2.4",
         "phpstan/phpstan-doctrine": "^2.1",
@@ -88,6 +91,7 @@
         "symfony/form": "^7.0|^8.0",
         "symfony/intl": "^8.0",
         "symfony/mailer": "^7.0|^8.0",
+        "symfony/console": "^7.0|^8.0",
         "symfony/maker-bundle": "^1.60",
         "symfony/security-acl": "^7.1|^8.0",
         "symfony/translation": "^8.0",

@@ -1,0 +1,122 @@
+<?php
+
+namespace Hgabka\LoggerBundle\Admin;
+
+use Doctrine\ORM\EntityManagerInterface;
+use Hgabka\LoggerBundle\Helper\LoggableEntityInterface;
+use Override;
+use Sonata\AdminBundle\Admin\AbstractAdmin;
+use Sonata\AdminBundle\Datagrid\DatagridInterface;
+use Sonata\AdminBundle\Datagrid\DatagridMapper;
+use Sonata\AdminBundle\Route\RouteCollectionInterface;
+use Sonata\DoctrineORMAdminBundle\Filter\ChoiceFilter;
+use Sonata\DoctrineORMAdminBundle\Filter\DateRangeFilter;
+use Sonata\DoctrineORMAdminBundle\Filter\StringFilter;
+use Sonata\Form\Type\DateRangePickerType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Contracts\Service\Attribute\Required;
+
+/**
+ * A log is only read. The tables can be big: the rows are ordered by their id (the primary key is in the order of the
+ * time), and the admin is registered with the simple pager, which does not count them.
+ *
+ * @template T of object
+ *
+ * @extends AbstractAdmin<T>
+ */
+abstract class AbstractLogAdmin extends AbstractAdmin
+{
+    private EntityManagerInterface $entityManager;
+
+    #[Required]
+    public function setEntityManager(EntityManagerInterface $entityManager): void
+    {
+        $this->entityManager = $entityManager;
+    }
+
+    public static function shortClass(?string $class): string
+    {
+        return null === $class ? '' : substr((string) strrchr('\\' . $class, '\\'), 1);
+    }
+
+    protected function getEntityManager(): EntityManagerInterface
+    {
+        return $this->entityManager;
+    }
+
+    #[Override]
+    protected function configureRoutes(RouteCollectionInterface $collection): void
+    {
+        $collection->clearExcept(['list', 'show']);
+    }
+
+    #[Override]
+    protected function configureBatchActions(array $actions): array
+    {
+        return [];
+    }
+
+    #[Override]
+    protected function configureExportFields(): array
+    {
+        return [];
+    }
+
+    #[Override]
+    protected function configureDefaultSortValues(array &$sortValues): void
+    {
+        $sortValues[DatagridInterface::SORT_BY] = 'id';
+        $sortValues[DatagridInterface::SORT_ORDER] = 'DESC';
+    }
+
+    /**
+     * @param DatagridMapper<T> $filter
+     */
+    protected function addCommonFilters(DatagridMapper $filter): void
+    {
+        $filter
+            ->add('username', StringFilter::class, ['label' => 'hgabka_logger.admin.field.user'])
+            ->add('createdAt', DateRangeFilter::class, [
+                'label' => 'hgabka_logger.admin.field.time',
+                'field_type' => DateRangePickerType::class,
+                'input_type' => 'datetime_immutable',
+            ])
+            ->add('class', ChoiceFilter::class, [
+                'label' => 'hgabka_logger.admin.field.entity',
+                'field_type' => ChoiceType::class,
+                'field_options' => ['choices' => $this->getEntityChoices(), 'choice_translation_domain' => false],
+            ])
+            // exact match, which can use the index
+            ->add('foreignId', StringFilter::class, ['label' => 'hgabka_logger.admin.field.record', 'format' => '%s'])
+        ;
+    }
+
+    /**
+     * Whether only the loggable entities are offered in the filter of the entity.
+     */
+    protected function isOnlyLoggableOffered(): bool
+    {
+        return true;
+    }
+
+    /**
+     * The entities of the application, from the mapping: asking the log table for them would read all of it.
+     *
+     * @return array<string, class-string>
+     */
+    private function getEntityChoices(): array
+    {
+        $choices = [];
+        foreach ($this->entityManager->getMetadataFactory()->getAllMetadata() as $metadata) {
+            $class = $metadata->getName();
+            if ($metadata->isMappedSuperclass || str_starts_with($class, 'Hgabka\\LoggerBundle\\Entity\\') || ($this->isOnlyLoggableOffered() && !is_a($class, LoggableEntityInterface::class, true))) {
+                continue;
+            }
+            $short = self::shortClass($class);
+            $choices[isset($choices[$short]) ? $class : $short] = $class;
+        }
+        ksort($choices);
+
+        return $choices;
+    }
+}

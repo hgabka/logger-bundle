@@ -19,6 +19,7 @@ use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 use function is_object;
@@ -87,9 +88,21 @@ class ColumnLogger extends AbstractLogger
             $fk = null;
         }
 
+        // left out of the rows and of the saved data alike
+        $hiddenFields = $obj->getNotLogFields() ?? [];
+        $password = $obj instanceof PasswordAuthenticatedUserInterface ? (string) $obj->getPassword() : '';
+
         $entityData = [];
-        foreach ($metaData->getColumnNames() as $field) {
-            $entityData[$field] = $metaData->getFieldValue($obj, $metaData->getFieldForColumn($field));
+        foreach ($metaData->getColumnNames() as $column) {
+            $field = $metaData->getFieldForColumn($column);
+            $value = $metaData->getFieldValue($obj, $field);
+            // the password hash, whatever its property is called
+            if ('' !== $password && $value === $password) {
+                $hiddenFields[] = $field;
+            }
+            if (!in_array($field, $hiddenFields, true)) {
+                $entityData[$column] = $value;
+            }
         }
         $context = $this->getContextOptions();
         $originalUser = $context[static::OPT_ORIGINAL_USER_OBJECT];
@@ -111,10 +124,9 @@ class ColumnLogger extends AbstractLogger
             $logs[] = $log;
         } else {
             $logFields = $obj->getLogFields();
-            $notLogFields = $obj->getNotLogFields();
 
             foreach ($changeData as $field => $change) {
-                if (null !== $notLogFields && in_array($field, $notLogFields, true)) {
+                if (in_array($field, $hiddenFields, true)) {
                     continue;
                 }
 

@@ -30,7 +30,7 @@ services:
 
     hgabka_logger.action_logger:
         class: Hgabka\LoggerBundle\Logger\ActionLogger
-        arguments: ["@doctrine", "@security.token_storage", "@translator", "@request_stack", '@security.authorization_checker',"%kernel.debug%", '', '', '']
+        arguments: ["@doctrine", "@security.token_storage", "@translator", "@request_stack", '@security.authorization_checker',"%kernel.debug%", '', '', '', true]
 
     hgabka_logger.column_log_listener:
         class: Hgabka\LoggerBundle\EventListener\ColumnLogListener
@@ -43,3 +43,11 @@ services:
         arguments: ["@hgabka_logger.action_logger"]
         tags:
             - { name: kernel.event_subscriber }
+
+    Hgabka\LoggerBundle\Helper\LogPurger:
+        arguments: ["@doctrine", []]
+
+    Hgabka\LoggerBundle\Command\PurgeLogsCommand:
+        arguments: ['@Hgabka\LoggerBundle\Helper\LogPurger']
+        tags:
+            - { name: console.command }

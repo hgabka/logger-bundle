@@ -57,11 +57,16 @@ hgabka_logger:
         enabled: prod
         common_identifier: symfony     # az `ident` mező értéke a rekordokban
         translation_domain: logger
+        log_request_data: true         # false: a POST és a request attribútumok nem kerülnek a sorokba
     column_logger:
         enabled: prod
         common_identifier: symfony
         translation_domain: logger
         log_request_data: true         # false: a POST és a request attribútumok nem kerülnek a sorokba (kisebb tábla)
+    retention:                         # megőrzés napokban a hgabka:logger:purge számára; ~ (alapérték): nincs törlés
+        action: ~
+        column: ~
+        exception: ~
 ```
 
 ## Használat
@@ -95,6 +100,8 @@ class OrderController extends LoggableController
 | `logError($object, $extra)` / `logFormErrors($type, $params, $form, $object)` | hiba / űrlaphibák rögzítése |
 | `actionLog(...)` | egyszeri start+done |
 
+Egy-egy eseménynél a `LogActionEvent::setLogRequestData(false)` a beállítástól függetlenül kihagyja a POST adatot és a request attribútumokat. Az egyszeri (`EVENT_LOG`) bejegyzés sikeresnek számít, kivéve az `ERROR` prioritásút.
+
 A `$type` és a paraméterek a `logger` fordítási doménen keresztül kerülnek fordításra (`Resources/translations/logger.{hu,en}.yaml`). Ha a trait-et nem kontrollerben használod, a `EventDispatcherInterface`-t a `#[Required]` setter injektálja.
 
 ### Mezőváltozások
@@ -110,6 +117,48 @@ class Product implements LoggableEntityInterface
 ```
 
 A `ColumnLogListener` a Doctrine `onFlush` eseményén fut, és mezőnként egy `LogColumn` sort készít (tábla, osztály, `foreign_id`, régi/új érték, módosítás típusa, user, URL, controller, kliens adatok). Törléskor az entitás teljes adata JSON-ként a `data` mezőbe kerül; beszúrásnál csak az első sorba (nem mezőnként ismételve), módosításnál sehova (a változás az old/new értékben van). Ha `getLogFields()` üres tömb, minden mezőt naplóz, kivéve a `createdAt`/`updatedAt`-et.
+
+A `getNotLogFields()` mezői sem a mezőnkénti sorokba, sem a `data` JSON-ba nem kerülnek be. Ha az entitás `PasswordAuthenticatedUserInterface`, az a mező is kimarad, amelynek az értéke a `getPassword()` eredménye (bármi is a neve). Más titkokat (tokenek, API kulcsok) a `getNotLogFields()`-ben kell felsorolni. A request POST adatát ez nem szűri, abban a jelszó olvashatóan szerepelhet: felhasználót kezelő alkalmazásban `column_logger.log_request_data: false` (és `action_logger.log_request_data: false`) javasolt.
+
+## Régi sorok törlése
+
+A naplótáblák korlátlanul nőnek, amíg a `hgabka_logger.retention` alatt nincs megadva, hány napig kell megőrizni a sorokat (naplónként külön):
+
+```yaml
+hgabka_logger:
+    retention:
+        action: 365
+        column: 180
+        exception: 90
+```
+
+```bash
+bin/console hgabka:logger:purge --dry-run   # csak megszámolja, mit törölne
+bin/console hgabka:logger:purge
+```
+
+- A törlés 1000 soros kötegekben történik, hogy egy nagy tábla se legyen sokáig lefoglalva.
+- `exception`: a régi előfordulások (`NotifyCall`) törlődnek, maga a hiba (`Notify`) csak akkor, ha egy előfordulása sem maradt. Ha később újra előjön, új hibának számít (levelet is küld).
+- A fájlba írt naplókat nem érinti.
+- A MySQL a törölt sorok helyét a táblán belül újrahasznosítja, a tábla fájlja magától nem lesz kisebb (ahhoz `OPTIMIZE TABLE` kell).
+
+Ha a `hgabka/cron-bundle` telepítve van, a parancs naponta magától fut (`40 3 * * *`; retention nélkül nem töröl semmit). Cron-bundle nélkül a crontabba kell felvenni.
+
+## Admin
+
+A naplók csak olvasható Sonata listái, alapból kikapcsolva:
+
+```yaml
+hgabka_logger:
+    admin:
+        enabled: true
+```
+
+- **Mezőváltozások** (`/admin/log/changes/list`) és **Műveletek** (`/admin/log/actions/list`); szűrés felhasználóra, időszakra, entitásra és azonosítóra. Az azonosítóra kattintva a rekord előzményei látszanak, a változás adatlapján az ugyanakkor mentett többi mező is.
+- A POST adat és a request attribútumok nem jelennek meg. A `data` mező igen: a 8.12.0 előtt mentett sorokban jelszó hash is lehet.
+- A jogosultságot a Sonata security handlere adja (`hgabka_logger.admin.log_column`, `hgabka_logger.admin.log_action`): role handlerrel a super admin látja, más csak külön jogosultsággal.
+- Nagy táblákhoz: a sorok `id` szerint rendezettek, a lapozó nem számolja meg őket (nincs összdarabszám).
+- A 8.12.0 új indexeket hoz a `hg_logger_log_action` és `hg_logger_log_column` táblákra (`entity_class, foreign_id` és `created_at`): frissítés után migráció kell, nagy táblán ez eltarthat egy ideig.
 
 ## Entitások
 

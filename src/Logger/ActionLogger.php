@@ -33,7 +33,7 @@ class ActionLogger extends AbstractLogger
     /**
      * ColumnLogger constructor.
      */
-    public function __construct(protected Registry $doctrine, protected TokenStorageInterface $tokenStorage, protected TranslatorInterface $translator, protected RequestStack $requestStack, protected AuthorizationCheckerInterface $authChecker, protected bool $debug, protected string $ident, protected string $catalog, protected string $enabled)
+    public function __construct(protected Registry $doctrine, protected TokenStorageInterface $tokenStorage, protected TranslatorInterface $translator, protected RequestStack $requestStack, protected AuthorizationCheckerInterface $authChecker, protected bool $debug, protected string $ident, protected string $catalog, protected string $enabled, protected bool $logRequestData = true)
     {
     }
 
@@ -47,13 +47,13 @@ class ActionLogger extends AbstractLogger
      * @throws LogicException
      * @throws RuntimeException
      */
-    public function start(?string $type, array|string|null $i18nParamsOrMessage = null, ?object $object = null, array|object|string|null $extraParameters = null): ?static
+    public function start(?string $type, array|string|null $i18nParamsOrMessage = null, ?object $object = null, array|object|string|null $extraParameters = null, ?bool $logRequestData = null): ?static
     {
         if (!$this->isLoggingEnabled()) {
             return null;
         }
 
-        $this->startedObj = $this->logAction(LogActionEvent::EVENT_START, $type, $i18nParamsOrMessage, $object, null, $extraParameters);
+        $this->startedObj = $this->logAction(LogActionEvent::EVENT_START, $type, $i18nParamsOrMessage, $object, null, $extraParameters, $logRequestData);
 
         return $this;
     }
@@ -129,9 +129,9 @@ class ActionLogger extends AbstractLogger
      * @throws LogicException
      * @throws RuntimeException
      */
-    public function log(?string $type, array|string|null $i18nParamsOrMessage = null, ?object $object = null, ?string $priority = null, array|object|string|null $extraParameters = null): static
+    public function log(?string $type, array|string|null $i18nParamsOrMessage = null, ?object $object = null, ?string $priority = null, array|object|string|null $extraParameters = null, ?bool $logRequestData = null): static
     {
-        $this->logAction(LogActionEvent::EVENT_LOG, $type, $i18nParamsOrMessage, $object, $priority, $extraParameters);
+        $this->logAction(LogActionEvent::EVENT_LOG, $type, $i18nParamsOrMessage, $object, $priority, $extraParameters, $logRequestData);
 
         return $this;
     }
@@ -148,7 +148,7 @@ class ActionLogger extends AbstractLogger
      * @throws LogicException
      * @throws RuntimeException
      */
-    protected function logAction(string $kind, ?string $type, array|string|null $i18nParamsOrMessage = [], ?object $object = null, ?string $priority = null, array|object|string|null $extraParameters = null): ?LogAction
+    protected function logAction(string $kind, ?string $type, array|string|null $i18nParamsOrMessage = [], ?object $object = null, ?string $priority = null, array|object|string|null $extraParameters = null, ?bool $logRequestData = null): ?LogAction
     {
         if (!$this->isLoggingEnabled()) {
             return null;
@@ -182,15 +182,17 @@ class ActionLogger extends AbstractLogger
                     $obj = $this->startedObj;
                 } else {
                     $obj = new LogAction();
+                    $dataRequest = ($logRequestData ?? $this->logRequestData) ? $request : null;
                     $obj
                         ->setIdent($this->ident)
                         ->setTime(new DateTimeImmutable())
                         ->setType($type)
                         ->setPriority($priority)
-                        ->setPost($request ? TextTruncator::truncate(json_encode($request->request->all())) : null)
-                        ->setRequestAttributes($request ? TextTruncator::truncate(json_encode($request->attributes->all())) : null)
+                        ->setPost($dataRequest ? TextTruncator::truncate(json_encode($dataRequest->request->all())) : null)
+                        ->setRequestAttributes($dataRequest ? TextTruncator::truncate(json_encode($dataRequest->attributes->all())) : null)
                         ->setMethod($request ? ($request->getMethod() . ' (' . $request->getRealMethod() . ')') : null)
-                        ->setSuccess(false)
+                        // a one-off row has no done() to tell it succeeded
+                        ->setSuccess(LogActionEvent::EVENT_LOG === $kind && Level::Error->getName() !== $priority)
                         ->setExtraParameters($extraParameters)
                     ;
                 }

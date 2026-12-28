@@ -3,9 +3,16 @@
 namespace Hgabka\LoggerBundle\DependencyInjection;
 
 use Exception;
+use Hgabka\LoggerBundle\Admin\LogActionAdmin;
+use Hgabka\LoggerBundle\Admin\LogColumnAdmin;
+use Hgabka\LoggerBundle\Entity\LogAction;
+use Hgabka\LoggerBundle\Entity\LogColumn;
 use Hgabka\LoggerBundle\Helper\ExceptionNotifier;
+use Hgabka\LoggerBundle\Helper\LogPurger;
+use Sonata\AdminBundle\Admin\AbstractAdmin;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Exception\LogicException;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Loader;
 
@@ -42,8 +49,44 @@ class HgabkaLoggerExtension extends Extension
         $actionLoggerDefinition->replaceArgument(6, $config['action_logger']['common_identifier']);
         $actionLoggerDefinition->replaceArgument(7, $config['action_logger']['translation_domain']);
         $actionLoggerDefinition->replaceArgument(8, $config['action_logger']['enabled']);
+        $actionLoggerDefinition->replaceArgument(9, $config['action_logger']['log_request_data']);
+
+        if ($config['admin']['enabled']) {
+            $this->registerAdmins($container);
+        }
+
+        $container->getDefinition(LogPurger::class)->replaceArgument(1, $config['retention']);
 
         $notifierDefinition = $container->getDefinition(ExceptionNotifier::class);
         $notifierDefinition->addMethodCall('setConfig', [$config['notifier']]);
+    }
+
+    /**
+     * @throws LogicException
+     */
+    private function registerAdmins(ContainerBuilder $container): void
+    {
+        if (!class_exists(AbstractAdmin::class)) {
+            throw new LogicException('hgabka_logger.admin needs sonata-project/doctrine-orm-admin-bundle.');
+        }
+
+        foreach ([
+            'hgabka_logger.admin.log_column' => [LogColumnAdmin::class, LogColumn::class, 'hgabka_logger.admin.column.label', 'fa fa-history'],
+            'hgabka_logger.admin.log_action' => [LogActionAdmin::class, LogAction::class, 'hgabka_logger.admin.action.label', 'fa fa-list-alt'],
+        ] as $id => [$class, $model, $label, $icon]) {
+            $container->register($id, $class)
+                ->setPublic(true)
+                ->setAutowired(true)
+                ->addTag('sonata.admin', [
+                    'model_class' => $model,
+                    'manager_type' => 'orm',
+                    'group' => 'hgabka_logger.admin.group',
+                    'label' => $label,
+                    'icon' => sprintf('<i class="%s"></i>', $icon),
+                    'translation_domain' => 'logger',
+                    'label_translator_strategy' => 'sonata.admin.label.strategy.underscore',
+                    'pager_type' => 'simple',
+                ]);
+        }
     }
 }

@@ -24,6 +24,8 @@ class LogActionEvent extends Event
 
     protected ?object $object = null;
 
+    protected ?bool $logRequestData = null;
+
     public function getType(): ?string
     {
         return $this->type;
@@ -92,6 +94,21 @@ class LogActionEvent extends Event
     public function setObject(?object $object): static
     {
         $this->object = $object;
+
+        return $this;
+    }
+
+    public function getLogRequestData(): ?bool
+    {
+        return $this->logRequestData;
+    }
+
+    /**
+     * Whether the POST and the request attributes are saved with the row; null: as configured (action_logger.log_request_data).
+     */
+    public function setLogRequestData(?bool $logRequestData): static
+    {
+        $this->logRequestData = $logRequestData;
 
         return $this;
     }

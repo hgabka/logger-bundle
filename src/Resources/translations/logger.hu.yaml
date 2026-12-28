@@ -2,3 +2,45 @@ hgabka_logger:
     log_value:
         yes: Igen
         no: Nem
+    admin:
+        group: Napló
+        column:
+            label: Mezőváltozások
+        action:
+            label: Műveletek
+        field:
+            actions: Műveletek
+            time: Időpont
+            end_time: Befejezés
+            user: Felhasználó
+            original_user: Eredeti felhasználó
+            entity: Típus
+            record: Azonosító
+            field: Mező
+            old: Régi érték
+            new: Új érték
+            type: Módosítás
+            description: Művelet
+            success: Sikeres
+            controller: Controller
+            url: URL
+            method: Metódus
+            ip: IP-cím
+            agent: Böngésző
+            data: A rekord adatai
+            extra: További adatok
+            note: Megjegyzés
+            priority: Szint
+        mod:
+            INSERT: Létrehozás
+            UPDATE: Módosítás
+            DELETE: Törlés
+        same_save: Az ugyanekkor történt változások
+        history: A rekord előzményei
+        field_changes: A rekord mezőváltozásai
+
+# the breadcrumb and the title of the pages of the admins
+breadcrumb:
+    link_log_column_list: Mezőváltozások
+    link_log_action_list: Műveletek
+

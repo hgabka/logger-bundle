@@ -35,7 +35,7 @@ readonly class ActionLogSubscriber implements EventSubscriberInterface
      */
     public function onStart(LogActionEvent $event): void
     {
-        $this->logger->start($event->getType(), $event->getParameters(), $event->getObject(), $event->getExtraParameters());
+        $this->logger->start($event->getType(), $event->getParameters(), $event->getObject(), $event->getExtraParameters(), $event->getLogRequestData());
     }
 
     /**
@@ -65,6 +65,6 @@ readonly class ActionLogSubscriber implements EventSubscriberInterface
      */
     public function onLog(LogActionEvent $event): void
     {
-        $this->logger->log($event->getType(), $event->getParameters(), $event->getObject(), $event->getPriority(), $event->getExtraParameters());
+        $this->logger->log($event->getType(), $event->getParameters(), $event->getObject(), $event->getPriority(), $event->getExtraParameters(), $event->getLogRequestData());
     }
 }

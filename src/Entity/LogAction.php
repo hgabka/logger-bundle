@@ -14,6 +14,8 @@ use Gedmo\Mapping\Annotation as Gedmo;
 #[ORM\Index(name: 'table_name_action_idx', columns: ['table_name'])]
 #[ORM\Index(name: 'log_type_action_idx', columns: ['log_type'])]
 #[ORM\Index(name: 'original_user_action_idx', columns: ['original_user_id'])]
+#[ORM\Index(name: 'record_action_idx', columns: ['entity_class', 'foreign_id'])]
+#[ORM\Index(name: 'created_at_action_idx', columns: ['created_at'])]
 class LogAction implements ObjectLogInterface
 {
     #[ORM\Id]

@@ -1,0 +1,5 @@
+{% if object.class %}
+    {{ object.class|split('\\')|last }}{% if object.foreignId %}
+        <a href="{{ admin.generateUrl('list', {filter: {class: {value: object.class}, foreignId: {value: object.foreignId}}}) }}" title="{{ 'hgabka_logger.admin.history'|trans({}, 'logger') }}">#{{ object.foreignId }}</a>
+    {% endif %}
+{% endif %}

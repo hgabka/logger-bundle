@@ -125,6 +125,27 @@ class ActionLoggerTest extends TestCase
         $this->assertSame('Saját szöveg', $this->persisted[0]->getDescription());
     }
 
+    public function testRequestDataCanBeLeftOutOfARow(): void
+    {
+        $logger = $this->logger(request: new Request(request: ['content' => 'long']));
+        $logger->log('order.save', [], logRequestData: false);
+        $logger->log('order.save', []);
+
+        $this->assertNull($this->persisted[0]->getPost());
+        $this->assertNull($this->persisted[0]->getRequestAttributes());
+        $this->assertSame('{"content":"long"}', $this->persisted[1]->getPost());
+    }
+
+    public function testOneOffRowIsSuccessfulUnlessItIsAnError(): void
+    {
+        $logger = $this->logger();
+        $logger->log('order.save', []);
+        $logger->log('order.save', [], null, 'ERROR');
+
+        $this->assertTrue($this->persisted[0]->isSuccess());
+        $this->assertFalse($this->persisted[1]->isSuccess());
+    }
+
     public function testDoneMarksActionSuccessful(): void
     {
         $logger = $this->logger();

@@ -2,3 +2,45 @@ hgabka_logger:
     log_value:
         yes: yes
         no: no
+    admin:
+        group: Log
+        column:
+            label: Field changes
+        action:
+            label: Actions
+        field:
+            actions: Actions
+            time: Time
+            end_time: Finished
+            user: User
+            original_user: Original user
+            entity: Type
+            record: Id
+            field: Field
+            old: Old value
+            new: New value
+            type: Change
+            description: Action
+            success: Successful
+            controller: Controller
+            url: URL
+            method: Method
+            ip: IP address
+            agent: Browser
+            data: Data of the record
+            extra: Extra data
+            note: Note
+            priority: Level
+        mod:
+            INSERT: Created
+            UPDATE: Changed
+            DELETE: Deleted
+        same_save: Changes made at the same time
+        history: History of the record
+        field_changes: Field changes of the record
+
+# the breadcrumb and the title of the pages of the admins
+breadcrumb:
+    link_log_column_list: Field changes
+    link_log_action_list: Actions
+

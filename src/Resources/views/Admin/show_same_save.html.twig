@@ -1,0 +1,21 @@
+{% extends '@SonataAdmin/CRUD/base_show_field.html.twig' %}
+{% block field %}
+    <table class="table table-condensed table-bordered">
+        <thead>
+            <tr>
+                <th>{{ 'hgabka_logger.admin.field.field'|trans({}, 'logger') }}</th>
+                <th>{{ 'hgabka_logger.admin.field.old'|trans({}, 'logger') }}</th>
+                <th>{{ 'hgabka_logger.admin.field.new'|trans({}, 'logger') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in admin.rowsOfSameSave(object) %}
+                <tr>
+                    <td>{{ row.field }}</td>
+                    <td style="white-space: pre-wrap; word-break: break-all;">{{ row.oldValue }}</td>
+                    <td style="white-space: pre-wrap; word-break: break-all;">{{ row.newValue }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}
