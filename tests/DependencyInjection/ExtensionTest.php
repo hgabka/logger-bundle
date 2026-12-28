@@ -2,6 +2,7 @@
 
 namespace Hgabka\LoggerBundle\Tests\DependencyInjection;
 
+use Hgabka\LoggerBundle\Command\PurgeLogsCommand;
 use Hgabka\LoggerBundle\DependencyInjection\HgabkaLoggerExtension;
 use Hgabka\LoggerBundle\Helper\ExceptionNotifier;
 use Hgabka\LoggerBundle\Helper\LogPurger;
@@ -61,6 +62,14 @@ class ExtensionTest extends TestCase
         foreach (['hgabka_logger.admin.log_column', 'hgabka_logger.admin.log_action'] as $id) {
             $this->assertSame('simple', $container->getDefinition($id)->getTag('sonata.admin')[0]['pager_type']);
         }
+    }
+
+    public function testThePurgeCommandIsNamedInItsTag(): void
+    {
+        $tags = $this->load()->getDefinition(PurgeLogsCommand::class)->getTag('console.command');
+
+        // without it hgabka/cron-bundle skips the job
+        $this->assertSame('hgabka:logger:purge', $tags[0]['command'] ?? null);
     }
 
     public function testListenersAreTagged(): void

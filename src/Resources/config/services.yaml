@@ -50,4 +50,5 @@ services:
     Hgabka\LoggerBundle\Command\PurgeLogsCommand:
         arguments: ['@Hgabka\LoggerBundle\Helper\LogPurger']
         tags:
-            - { name: console.command }
+            # hgabka/cron-bundle reads the name of the command from the tag
+            - { name: console.command, command: 'hgabka:logger:purge' }
