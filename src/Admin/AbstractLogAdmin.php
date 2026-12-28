@@ -4,6 +4,7 @@ namespace Hgabka\LoggerBundle\Admin;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\LoggerBundle\Helper\LoggableEntityInterface;
+use IntlDateFormatter;
 use Override;
 use Sonata\AdminBundle\Admin\AbstractAdmin;
 use Sonata\AdminBundle\Datagrid\DatagridInterface;
@@ -79,6 +80,11 @@ abstract class AbstractLogAdmin extends AbstractAdmin
             ->add('createdAt', DateRangeFilter::class, [
                 'label' => 'hgabka_logger.admin.field.time',
                 'field_type' => DateRangePickerType::class,
+                'field_options' => [
+                    // the long form of the language: 2026. december 1.
+                    'field_options_start' => ['format' => IntlDateFormatter::LONG],
+                    'field_options_end' => ['format' => IntlDateFormatter::LONG],
+                ],
                 'input_type' => 'datetime_immutable',
             ])
             ->add('class', ChoiceFilter::class, [

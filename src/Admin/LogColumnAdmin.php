@@ -65,7 +65,7 @@ class LogColumnAdmin extends AbstractLogAdmin
     protected function configureListFields(ListMapper $list): void
     {
         $list
-            ->add('createdAt', null, ['label' => 'hgabka_logger.admin.field.time', 'template' => '@HgabkaLogger/Admin/list_datetime.html.twig', 'sortable' => false])
+            ->add('createdAt', null, ['label' => 'hgabka_logger.admin.field.time', 'template' => '@HgabkaLogger/Admin/list_datetime.html.twig', 'sortable' => true, 'sort_field_mapping' => ['fieldName' => 'id'], 'sort_parent_association_mappings' => []])
             ->add('username', null, ['label' => 'hgabka_logger.admin.field.user', 'sortable' => false])
             ->add('modType', null, ['label' => 'hgabka_logger.admin.field.type', 'sortable' => false, 'template' => '@HgabkaLogger/Admin/list_mod_type.html.twig'])
             ->add('class', null, ['label' => 'hgabka_logger.admin.field.entity', 'sortable' => false, 'template' => '@HgabkaLogger/Admin/list_record.html.twig'])
