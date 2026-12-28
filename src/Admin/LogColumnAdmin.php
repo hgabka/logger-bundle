@@ -76,6 +76,12 @@ class LogColumnAdmin extends AbstractLogAdmin
         ;
     }
 
+    #[Override]
+    protected function getTimeField(): string
+    {
+        return 'createdAt';
+    }
+
     /**
      * @throws LogicException
      */

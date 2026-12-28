@@ -54,6 +54,12 @@ class LogActionAdmin extends AbstractLogAdmin
         ;
     }
 
+    #[Override]
+    protected function getTimeField(): string
+    {
+        return 'time';
+    }
+
     /**
      * @throws LogicException
      */

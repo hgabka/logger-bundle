@@ -45,6 +45,11 @@ abstract class AbstractLogAdmin extends AbstractAdmin
         return $this->entityManager;
     }
 
+    /**
+     * The field of the list showing the time of the row.
+     */
+    abstract protected function getTimeField(): string;
+
     #[Override]
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
@@ -66,7 +71,8 @@ abstract class AbstractLogAdmin extends AbstractAdmin
     #[Override]
     protected function configureDefaultSortValues(array &$sortValues): void
     {
-        $sortValues[DatagridInterface::SORT_BY] = 'id';
+        // the newest first, shown on the column of the time (which is ordered by the id)
+        $sortValues[DatagridInterface::SORT_BY] = $this->getTimeField();
         $sortValues[DatagridInterface::SORT_ORDER] = 'DESC';
     }
 
