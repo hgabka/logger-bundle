@@ -12,7 +12,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
 #[AsCommand(name: 'hgabka:logger:purge', description: 'Deletes the log rows older than the configured retention time')]
-#[AsCronJob(schedule: '40 3 * * *', description: 'Deletes the old rows of the log tables')]
+#[AsCronJob(schedule: '40 3 * * *', description: 'hgabka_logger.cron.purge')]
 class PurgeLogsCommand extends Command
 {
     public function __construct(private readonly LogPurger $purger)
