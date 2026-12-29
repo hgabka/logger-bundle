@@ -9,6 +9,9 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 
+/**
+ * @coversNothing
+ */
 class LoggableControllerTest extends TestCase
 {
     public function testItIsAnAbstractControllerWithTheLoggingTrait(): void
@@ -25,7 +28,7 @@ class LoggableControllerTest extends TestCase
             $events[] = $event;
         });
 
-        $controller = new class() extends LoggableController {
+        $controller = new class extends LoggableController {
             public function start(string $type): void
             {
                 $this->logStart($type, ['%id%' => 5]);

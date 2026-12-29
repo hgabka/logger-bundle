@@ -18,9 +18,37 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
+/**
+ * @coversNothing
+ */
 #[RequiresPhpExtension('pdo_sqlite')]
 class ColumnLoggerHiddenFieldsTest extends TestCase
 {
+    public function testInsertSavesNeitherHiddenFieldsNorThePassword(): void
+    {
+        $logs = $this->log(ColumnLogger::MOD_TYPE_INSERT, [
+            'email' => [null, 'a@b.hu'],
+            'token' => [null, 'secret-token'],
+            'jelszo' => [null, 'the-hash'],
+        ]);
+
+        $this->assertCount(1, $logs);
+        $this->assertSame('email', $logs[0]->getField());
+        $this->assertSame('{"email":"a@b.hu"}', $logs[0]->getData());
+    }
+
+    public function testPasswordChangeIsNotLogged(): void
+    {
+        $this->assertSame([], $this->log(ColumnLogger::MOD_TYPE_UPDATE, ['jelszo' => ['old-hash', 'the-hash']]));
+    }
+
+    public function testDeleteSavesNeitherHiddenFieldsNorThePassword(): void
+    {
+        $logs = $this->log(ColumnLogger::MOD_TYPE_DELETE);
+
+        $this->assertSame('{"email":"a@b.hu"}', $logs[0]->getData());
+    }
+
     /**
      * @param array<string, array{mixed, mixed}> $changes
      *
@@ -45,31 +73,6 @@ class ColumnLoggerHiddenFieldsTest extends TestCase
         );
 
         return $logger->logColumns(new HiddenFieldsEntity(), $action, $em, $changes);
-    }
-
-    public function testInsertSavesNeitherHiddenFieldsNorThePassword(): void
-    {
-        $logs = $this->log(ColumnLogger::MOD_TYPE_INSERT, [
-            'email' => [null, 'a@b.hu'],
-            'token' => [null, 'secret-token'],
-            'jelszo' => [null, 'the-hash'],
-        ]);
-
-        $this->assertCount(1, $logs);
-        $this->assertSame('email', $logs[0]->getField());
-        $this->assertSame('{"email":"a@b.hu"}', $logs[0]->getData());
-    }
-
-    public function testPasswordChangeIsNotLogged(): void
-    {
-        $this->assertSame([], $this->log(ColumnLogger::MOD_TYPE_UPDATE, ['jelszo' => ['old-hash', 'the-hash']]));
-    }
-
-    public function testDeleteSavesNeitherHiddenFieldsNorThePassword(): void
-    {
-        $logs = $this->log(ColumnLogger::MOD_TYPE_DELETE);
-
-        $this->assertSame('{"email":"a@b.hu"}', $logs[0]->getData());
     }
 }
 

@@ -2,16 +2,19 @@
 
 namespace Hgabka\LoggerBundle\Tests\Traits;
 
-use stdClass;
 use Hgabka\LoggerBundle\Event\LogActionEvent;
 use Hgabka\LoggerBundle\Traits\LoggableTrait;
 use Monolog\Level;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 use Symfony\Component\EventDispatcher\EventDispatcher;
-use Symfony\Component\Form\FormFactoryBuilder;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\FormFactoryBuilder;
 
+/**
+ * @coversNothing
+ */
 class LoggableTraitTest extends TestCase
 {
     /** @var list<array{string, LogActionEvent}> */
@@ -28,7 +31,7 @@ class LoggableTraitTest extends TestCase
             });
         }
 
-        $this->subject = new class() {
+        $this->subject = new class {
             use LoggableTrait {
                 logStart as public;
                 logDone as public;

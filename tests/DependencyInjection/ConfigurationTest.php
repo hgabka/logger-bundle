@@ -8,16 +8,11 @@ use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Config\Definition\Processor;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
+/**
+ * @coversNothing
+ */
 class ConfigurationTest extends TestCase
 {
-    private function process(array $config = []): array
-    {
-        $container = new ContainerBuilder();
-        $container->setParameter('kernel.logs_dir', '/var/logs');
-
-        return new Processor()->processConfiguration(new Configuration($container), [$config]);
-    }
-
     public function testDefaults(): void
     {
         $config = $this->process();
@@ -64,5 +59,13 @@ class ConfigurationTest extends TestCase
         $config = $this->process(['notifier' => ['mails' => ['recipients' => ['a@example.com', 'b@example.com']]]]);
 
         $this->assertSame(['a@example.com', 'b@example.com'], $config['notifier']['mails']['recipients']);
+    }
+
+    private function process(array $config = []): array
+    {
+        $container = new ContainerBuilder();
+        $container->setParameter('kernel.logs_dir', '/var/logs');
+
+        return new Processor()->processConfiguration(new Configuration($container), [$config]);
     }
 }

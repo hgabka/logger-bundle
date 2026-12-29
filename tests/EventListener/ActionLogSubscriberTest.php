@@ -2,21 +2,17 @@
 
 namespace Hgabka\LoggerBundle\Tests\EventListener;
 
-use stdClass;
 use Hgabka\LoggerBundle\Event\LogActionEvent;
 use Hgabka\LoggerBundle\EventListener\ActionLogSubscriber;
 use Hgabka\LoggerBundle\Logger\ActionLogger;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 
+/**
+ * @coversNothing
+ */
 class ActionLogSubscriberTest extends TestCase
 {
-    private function event(): LogActionEvent
-    {
-        $event = new LogActionEvent();
-
-        return $event->setType('t')->setParameters(['p'])->setObject($o = new stdClass())->setPriority('INFO')->setExtraParameters('x');
-    }
-
     public function testSubscribedEvents(): void
     {
         $this->assertSame(
@@ -44,5 +40,12 @@ class ActionLogSubscriberTest extends TestCase
         $subscriber->onUpdate($event);
         $subscriber->onLog($event);
         $subscriber->onDone();
+    }
+
+    private function event(): LogActionEvent
+    {
+        $event = new LogActionEvent();
+
+        return $event->setType('t')->setParameters(['p'])->setObject($o = new stdClass())->setPriority('INFO')->setExtraParameters('x');
     }
 }

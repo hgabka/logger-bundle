@@ -7,6 +7,9 @@ use Hgabka\LoggerBundle\Logger\ExceptionLogger;
 use Monolog\Logger;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @coversNothing
+ */
 class ExceptionLoggerTest extends TestCase
 {
     private string $dir;

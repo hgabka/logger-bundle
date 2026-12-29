@@ -9,17 +9,11 @@ use Hgabka\LoggerBundle\Helper\LogPurger;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
+/**
+ * @coversNothing
+ */
 class ExtensionTest extends TestCase
 {
-    private function load(array $config = []): ContainerBuilder
-    {
-        $container = new ContainerBuilder();
-        $container->setParameter('kernel.logs_dir', '/var/logs');
-        new HgabkaLoggerExtension()->load([$config], $container);
-
-        return $container;
-    }
-
     public function testConfigIsInjectedIntoServices(): void
     {
         $container = $this->load([
@@ -80,5 +74,14 @@ class ExtensionTest extends TestCase
         $this->assertArrayHasKey('kernel.event_listener', $container->getDefinition('hgabka_logger.exception_listener')->getTags());
         $this->assertArrayHasKey('doctrine.event_listener', $container->getDefinition('hgabka_logger.column_log_listener')->getTags());
         $this->assertArrayHasKey('kernel.event_subscriber', $container->getDefinition('hgabka_logger.action_log_subscriber')->getTags());
+    }
+
+    private function load(array $config = []): ContainerBuilder
+    {
+        $container = new ContainerBuilder();
+        $container->setParameter('kernel.logs_dir', '/var/logs');
+        new HgabkaLoggerExtension()->load([$config], $container);
+
+        return $container;
     }
 }

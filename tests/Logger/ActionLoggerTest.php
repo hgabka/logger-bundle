@@ -2,64 +2,31 @@
 
 namespace Hgabka\LoggerBundle\Tests\Logger;
 
-use LogicException;
-use ReflectionProperty;
-use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
-use Symfony\Component\Security\Core\User\InMemoryUser;
 use Doctrine\Bundle\DoctrineBundle\Registry;
 use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\LoggerBundle\Entity\LogAction;
 use Hgabka\LoggerBundle\Logger\ActionLogger;
+use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Component\Security\Core\User\InMemoryUser;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
+/**
+ * @coversNothing
+ */
 class ActionLoggerTest extends TestCase
 {
     /** @var list<object> */
     private array $persisted = [];
 
     private int $flushes = 0;
-
-    private function logger(string $enabled = 'always', bool $debug = false, ?Request $request = null): ActionLogger
-    {
-        $em = $this->createStub(EntityManagerInterface::class);
-        $em->method('persist')->willReturnCallback(function (object $o): void {
-            $this->persisted[] = $o;
-        });
-        $em->method('flush')->willReturnCallback(function (): void {
-            ++$this->flushes;
-        });
-
-        $doctrine = $this->createStub(Registry::class);
-        $doctrine->method('getManager')->willReturn($em);
-
-        $translator = $this->createStub(TranslatorInterface::class);
-        $translator->method('trans')->willReturnCallback(
-            static fn (string $id, array $params = [], ?string $domain = null): string => sprintf('%s|%s|%s', $domain, $id, json_encode($params))
-        );
-
-        $requests = new RequestStack();
-        if ($request) {
-            $requests->push($request);
-        }
-
-        return new ActionLogger(
-            $doctrine,
-            new TokenStorage(),
-            $translator,
-            $requests,
-            $this->createStub(AuthorizationCheckerInterface::class),
-            $debug,
-            'ident',
-            'logger',
-            $enabled
-        );
-    }
 
     #[DataProvider('enabledMatrix')]
     public function testLoggingEnabledDependsOnEnvironment(string $enabled, bool $debug, bool $expected): void
@@ -256,5 +223,41 @@ class ActionLoggerTest extends TestCase
         $this->assertNull($this->persisted[0]->getUserId());
         $this->assertSame('jane', $this->persisted[0]->getUsername());
         $this->assertSame(InMemoryUser::class, $this->persisted[0]->getUserClass());
+    }
+
+    private function logger(string $enabled = 'always', bool $debug = false, ?Request $request = null): ActionLogger
+    {
+        $em = $this->createStub(EntityManagerInterface::class);
+        $em->method('persist')->willReturnCallback(function (object $o): void {
+            $this->persisted[] = $o;
+        });
+        $em->method('flush')->willReturnCallback(function (): void {
+            ++$this->flushes;
+        });
+
+        $doctrine = $this->createStub(Registry::class);
+        $doctrine->method('getManager')->willReturn($em);
+
+        $translator = $this->createStub(TranslatorInterface::class);
+        $translator->method('trans')->willReturnCallback(
+            static fn (string $id, array $params = [], ?string $domain = null): string => sprintf('%s|%s|%s', $domain, $id, json_encode($params))
+        );
+
+        $requests = new RequestStack();
+        if ($request) {
+            $requests->push($request);
+        }
+
+        return new ActionLogger(
+            $doctrine,
+            new TokenStorage(),
+            $translator,
+            $requests,
+            $this->createStub(AuthorizationCheckerInterface::class),
+            $debug,
+            'ident',
+            'logger',
+            $enabled
+        );
     }
 }

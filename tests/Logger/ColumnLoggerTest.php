@@ -4,8 +4,6 @@ namespace Hgabka\LoggerBundle\Tests\Logger;
 
 use DateTime;
 use DateTimeImmutable;
-use ReflectionMethod;
-use Stringable;
 use Doctrine\Bundle\DoctrineBundle\Registry;
 use Doctrine\ORM\EntityManager;
 use Hgabka\LoggerBundle\Entity\LogColumn;
@@ -13,42 +11,21 @@ use Hgabka\LoggerBundle\Helper\LoggableEntityInterface;
 use Hgabka\LoggerBundle\Logger\ColumnLogger;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
+use Stringable;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
-use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
+/**
+ * @coversNothing
+ */
 class ColumnLoggerTest extends TestCase
 {
-    private function logger(string $enabled = 'always', bool $logRequestData = true, ?RequestStack $requestStack = null, ?TokenStorage $tokenStorage = null): ColumnLogger
-    {
-        $translator = $this->createStub(TranslatorInterface::class);
-        $translator->method('trans')->willReturnCallback(
-            static fn (string $id, array $params = [], ?string $domain = null): string => $domain . ':' . $id
-        );
-
-        return new ColumnLogger(
-            $this->createStub(Registry::class),
-            $tokenStorage ?? new TokenStorage(),
-            $translator,
-            $requestStack ?? new RequestStack(),
-            $this->createStub(AuthorizationCheckerInterface::class),
-            false,
-            'ident',
-            'logger',
-            $enabled,
-            $logRequestData
-        );
-    }
-
-    private function convert(mixed $value, ?string $type): string
-    {
-        return new ReflectionMethod(ColumnLogger::class, 'convertValue')->invoke($this->logger(), $value, $type);
-    }
-
     #[DataProvider('values')]
     public function testConvertValue(mixed $value, ?string $type, string $expected): void
     {
@@ -68,7 +45,7 @@ class ColumnLoggerTest extends TestCase
             'datetime' => [new DateTime('2024-03-05 10:11:12'), 'datetime', '2024-03-05 10:11:12'],
             'date' => [new DateTimeImmutable('2024-03-05 10:11:12'), 'date', '2024-03-05'],
             'entity is logged by short class and id' => [new LoggedEntityStub(7), null, 'LoggedEntityStub#7'],
-            'stringable' => [new class() implements Stringable {
+            'stringable' => [new class implements Stringable {
                 public function __toString(): string
                 {
                     return 'Név';
@@ -80,7 +57,7 @@ class ColumnLoggerTest extends TestCase
 
     public function testDisabledLoggerProducesNoLogs(): void
     {
-        $entity = new class() implements LoggableEntityInterface {
+        $entity = new class implements LoggableEntityInterface {
             public function getLogFields(): ?array
             {
                 return [];
@@ -98,22 +75,6 @@ class ColumnLoggerTest extends TestCase
     public function testModTypeConstants(): void
     {
         $this->assertSame(['INSERT', 'UPDATE', 'DELETE'], [ColumnLogger::MOD_TYPE_INSERT, ColumnLogger::MOD_TYPE_UPDATE, ColumnLogger::MOD_TYPE_DELETE]);
-    }
-
-    private function fill(ColumnLogger $logger): LogColumn
-    {
-        $log = new LogColumn();
-        new ReflectionMethod(ColumnLogger::class, 'setLogFields')->invoke($logger, $log);
-
-        return $log;
-    }
-
-    private function requestStack(): RequestStack
-    {
-        $stack = new RequestStack();
-        $stack->push(Request::create('/x', 'POST', ['name' => 'Rohadt ugyfel']));
-
-        return $stack;
     }
 
     public function testRequestDataIsLoggedByDefault(): void
@@ -135,7 +96,7 @@ class ColumnLoggerTest extends TestCase
 
     public function testUserClassIsRecorded(): void
     {
-        $user = new class() implements UserInterface {
+        $user = new class implements UserInterface {
             public function getId(): int
             {
                 return 7;
@@ -163,6 +124,48 @@ class ColumnLoggerTest extends TestCase
         $this->assertSame(7, $log->getUserId());
         $this->assertSame($user::class, $log->getUserClass());
         $this->assertNull($log->getOriginalUserClass());
+    }
+
+    private function logger(string $enabled = 'always', bool $logRequestData = true, ?RequestStack $requestStack = null, ?TokenStorage $tokenStorage = null): ColumnLogger
+    {
+        $translator = $this->createStub(TranslatorInterface::class);
+        $translator->method('trans')->willReturnCallback(
+            static fn (string $id, array $params = [], ?string $domain = null): string => $domain . ':' . $id
+        );
+
+        return new ColumnLogger(
+            $this->createStub(Registry::class),
+            $tokenStorage ?? new TokenStorage(),
+            $translator,
+            $requestStack ?? new RequestStack(),
+            $this->createStub(AuthorizationCheckerInterface::class),
+            false,
+            'ident',
+            'logger',
+            $enabled,
+            $logRequestData
+        );
+    }
+
+    private function convert(mixed $value, ?string $type): string
+    {
+        return new ReflectionMethod(ColumnLogger::class, 'convertValue')->invoke($this->logger(), $value, $type);
+    }
+
+    private function fill(ColumnLogger $logger): LogColumn
+    {
+        $log = new LogColumn();
+        new ReflectionMethod(ColumnLogger::class, 'setLogFields')->invoke($logger, $log);
+
+        return $log;
+    }
+
+    private function requestStack(): RequestStack
+    {
+        $stack = new RequestStack();
+        $stack->push(Request::create('/x', 'POST', ['name' => 'Rohadt ugyfel']));
+
+        return $stack;
     }
 }
 

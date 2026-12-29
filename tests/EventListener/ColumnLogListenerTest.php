@@ -2,7 +2,6 @@
 
 namespace Hgabka\LoggerBundle\Tests\EventListener;
 
-use stdClass;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\Event\OnFlushEventArgs;
 use Doctrine\ORM\Mapping\ClassMetadata;
@@ -12,24 +11,13 @@ use Hgabka\LoggerBundle\EventListener\ColumnLogListener;
 use Hgabka\LoggerBundle\Helper\LoggableEntityInterface;
 use Hgabka\LoggerBundle\Logger\ColumnLogger;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 
+/**
+ * @coversNothing
+ */
 class ColumnLogListenerTest extends TestCase
 {
-    private function loggable(): LoggableEntityInterface
-    {
-        return new class() implements LoggableEntityInterface {
-            public function getLogFields(): ?array
-            {
-                return [];
-            }
-
-            public function getNotLogFields(): ?array
-            {
-                return null;
-            }
-        };
-    }
-
     public function testInsertUpdateAndDeleteAreLoggedForLoggableEntitiesOnly(): void
     {
         $inserted = $this->loggable();
@@ -46,7 +34,7 @@ class ColumnLogListenerTest extends TestCase
         $log = new LogColumn();
         $logger = $this->createStub(ColumnLogger::class);
         $calls = [];
-        $logger->method('logColumns')->willReturnCallback(function ($entity, $action, $em, $changeSet = null) use (&$calls, $log) {
+        $logger->method('logColumns')->willReturnCallback(static function ($entity, $action, $em, $changeSet = null) use (&$calls, $log) {
             $calls[] = [$entity, $action, $changeSet];
 
             return [$log];
@@ -68,5 +56,20 @@ class ColumnLogListenerTest extends TestCase
             ],
             $calls
         );
+    }
+
+    private function loggable(): LoggableEntityInterface
+    {
+        return new class implements LoggableEntityInterface {
+            public function getLogFields(): ?array
+            {
+                return [];
+            }
+
+            public function getNotLogFields(): ?array
+            {
+                return null;
+            }
+        };
     }
 }

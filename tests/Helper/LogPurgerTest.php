@@ -20,6 +20,11 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
+use function dirname;
+
+/**
+ * @coversNothing
+ */
 #[RequiresPhpExtension('pdo_sqlite')]
 class LogPurgerTest extends TestCase
 {
@@ -31,7 +36,7 @@ class LogPurgerTest extends TestCase
             Type::addType(LongblobType::TYPE, LongblobType::class);
         }
 
-        $config = ORMSetup::createAttributeMetadataConfig([\dirname(__DIR__, 2) . '/src/Entity'], true);
+        $config = ORMSetup::createAttributeMetadataConfig([dirname(__DIR__, 2) . '/src/Entity'], true);
         $config->enableNativeLazyObjects(true);
         $this->em = new EntityManager(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true], $config), $config);
 
@@ -39,29 +44,6 @@ class LogPurgerTest extends TestCase
             $this->em->getClassMetadata(...),
             [LogAction::class, LogColumn::class, Notify::class, NotifyCall::class]
         ));
-    }
-
-    /**
-     * @param array{action?: null|int, column?: null|int, exception?: null|int} $retention
-     */
-    private function purger(array $retention, int $batchSize = 1000): LogPurger
-    {
-        $registry = $this->createStub(ManagerRegistry::class);
-        $registry->method('getManagerForClass')->willReturn($this->em);
-
-        return new LogPurger($registry, $retention, $batchSize);
-    }
-
-    private function add(LogAction|LogColumn|Notify|NotifyCall $row, int $daysAgo): void
-    {
-        $date = new DateTimeImmutable(sprintf('-%d days', $daysAgo));
-        $row->setCreatedAt($date)->setUpdatedAt($date);
-        $this->em->persist($row);
-    }
-
-    private function countRows(string $class): int
-    {
-        return (int) $this->em->createQuery('SELECT COUNT(e.id) FROM ' . $class . ' e')->getSingleScalarResult();
     }
 
     public function testOldRowsAreDeletedInBatches(): void
@@ -135,5 +117,28 @@ class LogPurgerTest extends TestCase
 
         $this->assertStringContainsString('action: 1 would be deleted', $tester->getDisplay());
         $this->assertSame(1, $this->countRows(LogAction::class));
+    }
+
+    /**
+     * @param array{action?: null|int, column?: null|int, exception?: null|int} $retention
+     */
+    private function purger(array $retention, int $batchSize = 1000): LogPurger
+    {
+        $registry = $this->createStub(ManagerRegistry::class);
+        $registry->method('getManagerForClass')->willReturn($this->em);
+
+        return new LogPurger($registry, $retention, $batchSize);
+    }
+
+    private function add(LogAction|LogColumn|Notify|NotifyCall $row, int $daysAgo): void
+    {
+        $date = new DateTimeImmutable(sprintf('-%d days', $daysAgo));
+        $row->setCreatedAt($date)->setUpdatedAt($date);
+        $this->em->persist($row);
+    }
+
+    private function countRows(string $class): int
+    {
+        return (int) $this->em->createQuery('SELECT COUNT(e.id) FROM ' . $class . ' e')->getSingleScalarResult();
     }
 }

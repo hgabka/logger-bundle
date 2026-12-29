@@ -2,10 +2,14 @@
 
 namespace Hgabka\LoggerBundle\Tests\Helper;
 
-use function strlen;
 use Hgabka\LoggerBundle\Helper\TextTruncator;
 use PHPUnit\Framework\TestCase;
 
+use function strlen;
+
+/**
+ * @coversNothing
+ */
 class TextTruncatorTest extends TestCase
 {
     public function testShortAndNullUntouched(): void

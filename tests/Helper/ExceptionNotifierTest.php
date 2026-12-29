@@ -2,7 +2,6 @@
 
 namespace Hgabka\LoggerBundle\Tests\Helper;
 
-use RuntimeException;
 use Doctrine\Bundle\DoctrineBundle\Registry;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
@@ -13,52 +12,19 @@ use Hgabka\LoggerBundle\Logger\ExceptionLogger;
 use Hgabka\UtilsBundle\Helper\HgabkaUtils;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 
+/**
+ * @coversNothing
+ */
 class ExceptionNotifierTest extends TestCase
 {
     /** @var list<Email> */
     private array $sent = [];
-
-    private function notifier(array $config, bool $debug = false): ExceptionNotifier
-    {
-        $mailer = $this->createStub(MailerInterface::class);
-        $mailer->method('send')->willReturnCallback(function (Email $mail): void {
-            $this->sent[] = $mail;
-        });
-        $utils = $this->createStub(HgabkaUtils::class);
-        $utils->method('getHost')->willReturn('example.test');
-
-        $notifier = new ExceptionNotifier(
-            $this->createStub(Registry::class),
-            $mailer,
-            new RequestStack(),
-            $this->createStub(ExceptionLogger::class),
-            $utils,
-            $debug
-        );
-
-        return $notifier->setConfig($config);
-    }
-
-    private static function config(string $mails = 'prod', string $logging = 'prod', array $type = ['debug' => 'none', 'prod' => 'both'], array $extra = []): array
-    {
-        return [
-            'mails' => array_merge([
-                'enabled' => $mails,
-                'from_mail' => 'from@example.com',
-                'from_name' => 'Notifier',
-                'subject' => 'Exception on [host]',
-                'recipients' => ['dev@example.com'],
-                'send_only_if_new' => false,
-                'send_404' => true,
-            ], $extra),
-            'logging' => ['enabled' => $logging, 'type' => $type, 'log_404' => true],
-        ];
-    }
 
     #[DataProvider('environments')]
     public function testEnabledFlagsFollowEnvironment(string $setting, bool $debug, bool $expected): void
@@ -203,7 +169,7 @@ class ExceptionNotifierTest extends TestCase
         $em = $this->createStub(EntityManagerInterface::class);
         $em->method('isOpen')->willReturn(true);
         $em->method('getClassMetadata')->willReturn($this->createStub(ClassMetadata::class));
-        $em->method('persist')->willReturnCallback(function (object $o) use (&$persisted): void {
+        $em->method('persist')->willReturnCallback(static function (object $o) use (&$persisted): void {
             $persisted[] = $o;
         });
         $repo = $this->createStub(ObjectRepository::class);
@@ -228,6 +194,7 @@ class ExceptionNotifierTest extends TestCase
         $old = [$_SERVER['REDIRECT_URL'] ?? null, $_SERVER['REQUEST_URI'] ?? null];
         $_SERVER['REDIRECT_URL'] = "/x/\xC0\xA7\xC0\xA2%2e";
         $_SERVER['REQUEST_URI'] = "/x?q=\xC0\xA7\xC0\xA2";
+
         try {
             $notifier->trigger(new RuntimeException("bad \xC0\xA7 input"));
         } finally {
@@ -239,5 +206,42 @@ class ExceptionNotifierTest extends TestCase
         foreach (['getRedirectUrl', 'getRequestUri', 'getMessage', 'getTraces', 'getFile'] as $getter) {
             $this->assertTrue(mb_check_encoding((string) $notifies[0]->$getter(), 'UTF-8'), $getter);
         }
+    }
+
+    private function notifier(array $config, bool $debug = false): ExceptionNotifier
+    {
+        $mailer = $this->createStub(MailerInterface::class);
+        $mailer->method('send')->willReturnCallback(function (Email $mail): void {
+            $this->sent[] = $mail;
+        });
+        $utils = $this->createStub(HgabkaUtils::class);
+        $utils->method('getHost')->willReturn('example.test');
+
+        $notifier = new ExceptionNotifier(
+            $this->createStub(Registry::class),
+            $mailer,
+            new RequestStack(),
+            $this->createStub(ExceptionLogger::class),
+            $utils,
+            $debug
+        );
+
+        return $notifier->setConfig($config);
+    }
+
+    private static function config(string $mails = 'prod', string $logging = 'prod', array $type = ['debug' => 'none', 'prod' => 'both'], array $extra = []): array
+    {
+        return [
+            'mails' => array_merge([
+                'enabled' => $mails,
+                'from_mail' => 'from@example.com',
+                'from_name' => 'Notifier',
+                'subject' => 'Exception on [host]',
+                'recipients' => ['dev@example.com'],
+                'send_only_if_new' => false,
+                'send_404' => true,
+            ], $extra),
+            'logging' => ['enabled' => $logging, 'type' => $type, 'log_404' => true],
+        ];
     }
 }

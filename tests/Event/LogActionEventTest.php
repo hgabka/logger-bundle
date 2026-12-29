@@ -2,10 +2,13 @@
 
 namespace Hgabka\LoggerBundle\Tests\Event;
 
-use stdClass;
 use Hgabka\LoggerBundle\Event\LogActionEvent;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 
+/**
+ * @coversNothing
+ */
 class LogActionEventTest extends TestCase
 {
     public function testSettersAreFluentAndValuesAreStored(): void
