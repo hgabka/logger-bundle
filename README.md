@@ -112,7 +112,7 @@ A `$type` és a paraméterek a `logger` fordítási doménen keresztül kerülne
 
 ### Belépések
 
-`login_log.enabled: true` esetén a `firewalls` alatt felsorolt tűzfalak belépései, sikertelen belépései, kilépései és megszemélyesítései külön naplóba kerülnek (`LogLogin`, `hg_logger_log_login` tábla), nem a műveletek közé. `admin.enabled` mellett saját admin listája van (**Belépések**, `/admin/log/logins/list`), saját jogosultsággal (`hgabka_logger.admin.log_login`). Több figyelt tűzfalnál a listán tűzfal oszlop és szűrő is van. Bármilyen `UserInterface` user osztállyal működik; a `user_id` csak szám azonosítónál töltődik. A kérés adatai (jelszó) nem mentődnek. Sikertelen belépésnél a begépelt felhasználónév kerül a sorba (ha valaki oda a jelszavát írta, az is). A kapcsolója csak a `login_log.enabled`: minden környezetben ír. Megőrzés: `retention.login`.
+Alapból ki van kapcsolva: ilyenkor a belépésekről semmilyen napló nem készül. `login_log.enabled: true` esetén a `firewalls` alatt felsorolt tűzfalak belépései, sikertelen belépései, kilépései és megszemélyesítései naplózódnak, a saját táblájukba (`LogLogin`, `hg_logger_log_login`). A műveletnaplóba egyik esetben sem kerül belépés. `admin.enabled` mellett saját admin listája van (**Belépések**, `/admin/log/logins/list`), saját jogosultsággal (`hgabka_logger.admin.log_login`). Több figyelt tűzfalnál a listán tűzfal oszlop és szűrő is van. Bármilyen `UserInterface` user osztállyal működik; a `user_id` csak szám azonosítónál töltődik. A kérés adatai (jelszó) nem mentődnek. Sikertelen belépésnél a begépelt felhasználónév kerül a sorba (ha valaki oda a jelszavát írta, az is). A kapcsolója csak a `login_log.enabled`: minden környezetben ír. Megőrzés: `retention.login`.
 
 ### Korlátozott láthatóság
 
