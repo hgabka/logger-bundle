@@ -8,6 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Gedmo\Exception\UnsupportedObjectManagerException;
 use Gedmo\Tool\Wrapper\AbstractWrapper;
 use Hgabka\LoggerBundle\Entity\ObjectLogInterface;
+use Hgabka\LoggerBundle\Helper\ControllerName;
 use InvalidArgumentException;
 use LogicException;
 use RuntimeException;
@@ -89,7 +90,7 @@ class AbstractLogger
             static::OPT_IP => $request?->getClientIp(),
             static::OPT_URL => $request?->getRequestUri(),
             static::OPT_SESSION => $session ?: null,
-            static::OPT_ACTION => $request?->attributes->get('_controller'),
+            static::OPT_ACTION => ControllerName::from($request?->attributes->get('_controller')),
             static::OPT_USERNAME => $user?->getUserIdentifier(),
             static::OPT_ORIGINAL_USERNAME => $originalUser?->getUserIdentifier(),
         ];

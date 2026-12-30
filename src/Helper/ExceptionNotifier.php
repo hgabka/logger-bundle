@@ -28,7 +28,6 @@ use Throwable;
 use function in_array;
 use function is_array;
 use function is_object;
-use function is_string;
 
 class ExceptionNotifier
 {
@@ -349,17 +348,7 @@ class ExceptionNotifier
      */
     protected function getControllerName(): string
     {
-        $controller = $this->getMasterRequest()?->attributes->get('_controller');
-        if (is_array($controller) && isset($controller[0], $controller[1])) {
-            [$target, $method] = $controller;
-
-            return (is_object($target) ? $target::class : (string) $target) . '::' . $method;
-        }
-        if (is_object($controller)) {
-            return $controller::class;
-        }
-
-        return is_string($controller) ? $controller : '';
+        return ControllerName::from($this->getMasterRequest()?->attributes->get('_controller')) ?? '';
     }
 
     /**

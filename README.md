@@ -263,6 +263,10 @@ A 8.13.0 a belépéseket még a műveletnaplóba írta; mostantól a `hg_logger_
 - **Kivételek** lista (`admin.enabled`), törléssel; migráció nem kell.
 - 8.15.1: a belépés- és a kivétel-lista breadcrumb fordításai; 8.15.2: a kivétel-lista pontos darabszámot ír; 8.15.3: tűzfal oszlop és szűrő a belépés-naplóban, ha több tűzfal van.
 
+## 8.15.4
+
+- Javítás: az akció- és oszlopnapló 500-as hibát adott, ha az útvonal controllerét tömbként (`[Osztály::class, 'metódus']`) adták meg.
+
 ## Licenc
 
 MIT, lásd: [LICENSE](LICENSE).
