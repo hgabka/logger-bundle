@@ -196,18 +196,6 @@ composer install
 vendor/bin/phpunit
 ```
 
-## Licenc
-
-MIT, lásd: [LICENSE](LICENSE).
-
-## 8.13.0: belépés-napló, korlátozott sorok
-
-Új `restricted_role` oszlop a `hg_logger_log_action` és a `hg_logger_log_column` táblában: a frissítés után migráció kell.
-
-## 8.14.0: külön belépés-napló
-
-A 8.13.0 a belépéseket még a műveletnaplóba írta; mostantól a `hg_logger_log_login` táblába kerülnek. Frissítés után migráció kell.
-
 ## 8.2.0: `\DateTimeImmutable` (nem visszafelé kompatibilis)
 
 A Doctrine DBAL 4.6 elavultnak jelölte a módosítható `datetime` típust, ezért a mezők `datetime_immutable` típusúak lettek (az SQL oszloptípus ugyanaz, migráció nem kell). A getter `\DateTimeImmutable`-t ad, a setter ilyet vár:
@@ -256,3 +244,25 @@ A `hgabka/utils-bundle` minimum verziója `^8.2`.
 ## 8.11.0
 
 - Új: `ExceptionNotifier::sendWarningMail()` negyedik paramétere, `$recipients`: a levelet a beállított címzettek helyett (egy üres tömb vagy `null` esetén azok mellett nem, azok helyett) a megadott címekre küldi. A `hgabka/cron-bundle` használja, hogy a feladatok hibáiról külön címzetteknek is szólhasson.
+
+## 8.12.0: napló admin, régi sorok törlése
+
+- A naplók csak olvasható Sonata listái (`admin.enabled`), `retention` és `hgabka:logger:purge`; a jelszó hash kimarad a mezőváltozás-napló `data` mezőjéből.
+- Új indexek a `hg_logger_log_action` és `hg_logger_log_column` táblákon: a frissítés után migráció kell.
+
+## 8.13.0: belépés-napló, korlátozott sorok
+
+Új `restricted_role` oszlop a `hg_logger_log_action` és a `hg_logger_log_column` táblában: a frissítés után migráció kell.
+
+## 8.14.0: külön belépés-napló
+
+A 8.13.0 a belépéseket még a műveletnaplóba írta; mostantól a `hg_logger_log_login` táblába kerülnek. Frissítés után migráció kell.
+
+## 8.15.0: kivétel-lista az adminban
+
+- **Kivételek** lista (`admin.enabled`), törléssel; migráció nem kell.
+- 8.15.1: a belépés- és a kivétel-lista breadcrumb fordításai; 8.15.2: a kivétel-lista pontos darabszámot ír; 8.15.3: tűzfal oszlop és szűrő a belépés-naplóban, ha több tűzfal van.
+
+## Licenc
+
+MIT, lásd: [LICENSE](LICENSE).
