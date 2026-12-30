@@ -83,7 +83,7 @@
         "gedmo/doctrine-extensions": "^3.22",
         "hgabka/acl-bundle": "^7.1|^8.0",
         "hgabka/node-bundle": "^8.15",
-        "hgabka/utils-bundle": "^8.15",
+        "hgabka/utils-bundle": "^8.23",
         "monolog/monolog": "^3.0",
         "phpstan/phpstan": "^2.4",
         "phpstan/phpstan-doctrine": "^2.1",

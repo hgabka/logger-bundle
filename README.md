@@ -267,6 +267,10 @@ A 8.13.0 a belépéseket még a műveletnaplóba írta; mostantól a `hg_logger_
 
 - Javítás: az akció- és oszlopnapló 500-as hibát adott, ha az útvonal controllerét tömbként (`[Osztály::class, 'metódus']`) adták meg.
 
+## 8.15.5
+
+- Az időzített feladat rövid, fordítható címet kapott, ezt mutatja a `hgabka/cron-bundle` adminja a parancsnév helyett. A `hgabka/utils-bundle` 8.23 vagy újabb kell.
+
 ## Licenc
 
 MIT, lásd: [LICENSE](LICENSE).

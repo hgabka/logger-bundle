@@ -1,4 +1,5 @@
 # the description of the cron job in the admin of hgabka/cron-bundle
 hgabka_logger:
     cron:
+        purge_title: Naplók takarítása
         purge: A naplótáblák régi sorainak törlése

@@ -1,4 +1,5 @@
 # the description of the cron job in the admin of hgabka/cron-bundle
 hgabka_logger:
     cron:
+        purge_title: Log cleanup
         purge: Deletes the old rows of the log tables
