@@ -2,3 +2,4 @@
 hgabka_logger:
     cron:
         purge: Deletes the old rows of the log tables
+    link_log_login_list: Logins

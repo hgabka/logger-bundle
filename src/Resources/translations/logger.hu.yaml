@@ -2,19 +2,24 @@ hgabka_logger:
     log_value:
         yes: Igen
         no: Nem
-    security:
-        login: 'Belépés: %user%'
-        login_failure: 'Sikertelen belépés: %user%'
-        logout: 'Kilépés: %user%'
-        switch_user: 'Megszemélyesítés: %user%'
-        exit_user: 'Megszemélyesítés vége: %user%'
     admin:
         group: Napló
         column:
             label: Mezőváltozások
         action:
             label: Műveletek
+        login:
+            label: Belépések
+        event:
+            login: 'Belépés'
+            login_failure: 'Sikertelen belépés'
+            logout: 'Kilépés'
+            switch_user: 'Megszemélyesítés'
+            exit_user: 'Megszemélyesítés vége'
         field:
+            event: Esemény
+            reason: Ok
+            firewall: Tűzfal
             actions: Műveletek
             time: Időpont
             end_time: Befejezés

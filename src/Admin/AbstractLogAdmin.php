@@ -5,6 +5,7 @@ namespace Hgabka\LoggerBundle\Admin;
 use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\LoggerBundle\Entity\LogAction;
 use Hgabka\LoggerBundle\Entity\LogColumn;
+use Hgabka\LoggerBundle\Entity\LogLogin;
 use Hgabka\LoggerBundle\Helper\LoggableEntityInterface;
 use Hgabka\LoggerBundle\Helper\RoleRestriction;
 use IntlDateFormatter;
@@ -89,7 +90,7 @@ abstract class AbstractLogAdmin extends AbstractAdmin
     #[Override]
     protected function alterObject(object $object): void
     {
-        $role = $object instanceof LogAction || $object instanceof LogColumn ? $object->getRestrictedRole() : null;
+        $role = $object instanceof LogAction || $object instanceof LogColumn || $object instanceof LogLogin ? $object->getRestrictedRole() : null;
         if (null !== $role && !in_array($role, $this->roleRestriction->getViewerRoles(), true)) {
             throw new AccessDeniedException();
         }
@@ -124,7 +125,7 @@ abstract class AbstractLogAdmin extends AbstractAdmin
     /**
      * @param DatagridMapper<T> $filter
      */
-    protected function addCommonFilters(DatagridMapper $filter): void
+    protected function addUserAndTimeFilters(DatagridMapper $filter): void
     {
         $filter
             ->add('username', StringFilter::class, ['label' => 'hgabka_logger.admin.field.user'])
@@ -138,6 +139,17 @@ abstract class AbstractLogAdmin extends AbstractAdmin
                 ],
                 'input_type' => 'datetime_immutable',
             ])
+        ;
+    }
+
+    /**
+     * @param DatagridMapper<T> $filter
+     */
+    protected function addCommonFilters(DatagridMapper $filter): void
+    {
+        $this->addUserAndTimeFilters($filter);
+
+        $filter
             ->add('class', ChoiceFilter::class, [
                 'label' => 'hgabka_logger.admin.field.entity',
                 'field_type' => ChoiceType::class,

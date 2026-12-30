@@ -12,6 +12,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use Hgabka\LoggerBundle\Command\PurgeLogsCommand;
 use Hgabka\LoggerBundle\Entity\LogAction;
 use Hgabka\LoggerBundle\Entity\LogColumn;
+use Hgabka\LoggerBundle\Entity\LogLogin;
 use Hgabka\LoggerBundle\Entity\Notify;
 use Hgabka\LoggerBundle\Entity\NotifyCall;
 use Hgabka\LoggerBundle\Helper\LogPurger;
@@ -42,7 +43,7 @@ class LogPurgerTest extends TestCase
 
         new SchemaTool($this->em)->createSchema(array_map(
             $this->em->getClassMetadata(...),
-            [LogAction::class, LogColumn::class, Notify::class, NotifyCall::class]
+            [LogAction::class, LogColumn::class, LogLogin::class, Notify::class, NotifyCall::class]
         ));
     }
 

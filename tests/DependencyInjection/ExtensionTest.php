@@ -39,12 +39,12 @@ class ExtensionTest extends TestCase
     public function testRetentionIsEmptyByDefaultAndInjectedIntoThePurger(): void
     {
         $this->assertSame(
-            ['action' => null, 'column' => null, 'exception' => null],
+            ['action' => null, 'login' => null, 'column' => null, 'exception' => null],
             $this->load()->getDefinition(LogPurger::class)->getArgument(1)
         );
         $this->assertSame(
-            ['column' => 180, 'action' => null, 'exception' => null],
-            $this->load(['retention' => ['action' => null, 'column' => 180]])->getDefinition(LogPurger::class)->getArgument(1)
+            ['column' => 180, 'action' => null, 'login' => null, 'exception' => null],
+            $this->load(['retention' => ['action' => null, 'login' => null, 'column' => 180]])->getDefinition(LogPurger::class)->getArgument(1)
         );
     }
 

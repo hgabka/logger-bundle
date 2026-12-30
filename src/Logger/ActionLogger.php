@@ -17,7 +17,6 @@ use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
-use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 use function is_array;
@@ -34,9 +33,6 @@ class ActionLogger extends AbstractLogger
     protected ?LogAction $startedObj = null;
 
     private ?RoleRestriction $roleRestriction = null;
-
-    /** @var array<string, mixed> the parts of the context which are not those of the current token */
-    private array $contextOverride = [];
 
     /**
      * ColumnLogger constructor.
@@ -147,40 +143,6 @@ class ActionLogger extends AbstractLogger
     public function setRoleRestriction(RoleRestriction $roleRestriction): void
     {
         $this->roleRestriction = $roleRestriction;
-    }
-
-    /**
-     * A login, logout or impersonation: the user is not (yet, or any more) the one of the token, and the data of the
-     * request, which has the password, is never saved.
-     *
-     * @throws BadRequestException
-     * @throws InvalidArgumentException
-     * @throws LogicException
-     * @throws RuntimeException
-     */
-    public function logAuthentication(string $type, string $description, ?UserInterface $user, ?string $username, ?UserInterface $originalUser = null, bool $success = true, ?string $extraParameters = null): void
-    {
-        $this->contextOverride = [
-            static::OPT_USER => $this->getNumericId($user),
-            static::OPT_USER_OBJECT => $user,
-            static::OPT_USER_CLASS => $user ? $this->getRealClass($user) : null,
-            static::OPT_USERNAME => $username,
-            static::OPT_ORIGINAL_USER => $this->getNumericId($originalUser),
-            static::OPT_ORIGINAL_USER_OBJECT => $originalUser,
-            static::OPT_ORIGINAL_USER_CLASS => $originalUser ? $this->getRealClass($originalUser) : null,
-            static::OPT_ORIGINAL_USERNAME => $originalUser?->getUserIdentifier(),
-        ];
-
-        try {
-            $this->logAction(LogActionEvent::EVENT_LOG, $type, $description, null, $success ? null : Level::Error->getName(), $extraParameters, false);
-        } finally {
-            $this->contextOverride = [];
-        }
-    }
-
-    protected function getContextOptions(): array
-    {
-        return array_replace(parent::getContextOptions(), $this->contextOverride);
     }
 
     /**

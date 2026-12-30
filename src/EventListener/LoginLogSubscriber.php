@@ -2,7 +2,8 @@
 
 namespace Hgabka\LoggerBundle\EventListener;
 
-use Hgabka\LoggerBundle\Logger\ActionLogger;
+use Hgabka\LoggerBundle\Entity\LogLogin;
+use Hgabka\LoggerBundle\Logger\LoginLogger;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\SecurityBundle\Security\FirewallMap;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -23,21 +24,15 @@ use Throwable;
 use function in_array;
 
 /**
- * Writes the logins, the failed logins, the logouts and the impersonations of the configured firewalls into the action log.
+ * Writes the logins, the failed logins, the logouts and the impersonations of the configured firewalls into the login log.
  */
 readonly class LoginLogSubscriber implements EventSubscriberInterface
 {
-    public const string TYPE_LOGIN = 'security.login';
-    public const string TYPE_LOGIN_FAILURE = 'security.login_failure';
-    public const string TYPE_LOGOUT = 'security.logout';
-    public const string TYPE_SWITCH_USER = 'security.switch_user';
-    public const string TYPE_EXIT_USER = 'security.exit_user';
-
     /**
      * @param list<string> $firewalls
      */
     public function __construct(
-        private ActionLogger $logger,
+        private LoginLogger $logger,
         private TranslatorInterface $translator,
         private TokenStorageInterface $tokenStorage,
         private FirewallMap $firewallMap,
@@ -63,7 +58,7 @@ readonly class LoginLogSubscriber implements EventSubscriberInterface
         }
 
         $user = $event->getUser();
-        $this->write(self::TYPE_LOGIN, $user, $user->getUserIdentifier());
+        $this->write(LogLogin::EVENT_LOGIN, $event->getFirewallName(), $user, $user->getUserIdentifier());
     }
 
     public function onLoginFailure(LoginFailureEvent $event): void
@@ -84,67 +79,63 @@ readonly class LoginLogSubscriber implements EventSubscriberInterface
             }
         }
 
-        $this->write(self::TYPE_LOGIN_FAILURE, $user, $username, null, null, false, $event->getException()->getMessageKey());
+        $this->write(LogLogin::EVENT_LOGIN_FAILURE, $event->getFirewallName(), $user, $username, null, $event->getException()->getMessageKey());
     }
 
     public function onLogout(LogoutEvent $event): void
     {
         $token = $event->getToken();
         $user = $token?->getUser();
-        if (null === $user || !$this->isLogged($event->getRequest())) {
+        $firewall = $this->getLoggedFirewall($event->getRequest());
+        if (null === $user || null === $firewall) {
             return;
         }
 
         $original = $token instanceof SwitchUserToken ? $token->getOriginalToken()->getUser() : null;
-        $this->write(self::TYPE_LOGOUT, $user, $user->getUserIdentifier(), $original);
+        $this->write(LogLogin::EVENT_LOGOUT, $firewall, $user, $user->getUserIdentifier(), $original);
     }
 
     public function onSwitchUser(SwitchUserEvent $event): void
     {
-        if (!$this->isLogged($event->getRequest())) {
+        $firewall = $this->getLoggedFirewall($event->getRequest());
+        if (null === $firewall) {
             return;
         }
 
         // the event has the new token, the storage still the old one
         $token = $event->getToken();
         if ($token instanceof SwitchUserToken) {
-            $type = self::TYPE_SWITCH_USER;
+            $type = LogLogin::EVENT_SWITCH_USER;
             $user = $event->getTargetUser();
             $original = $token->getOriginalToken()->getUser();
         } else {
-            $type = self::TYPE_EXIT_USER;
+            $type = LogLogin::EVENT_EXIT_USER;
             $user = $this->tokenStorage->getToken()?->getUser();
             $original = $event->getTargetUser();
         }
 
-        $this->write($type, $user, $user?->getUserIdentifier(), $original);
+        $this->write($type, $firewall, $user, $user?->getUserIdentifier(), $original);
     }
 
-    private function isLogged(Request $request): bool
+    /**
+     * The firewall of the request, if its logins are logged.
+     */
+    private function getLoggedFirewall(Request $request): ?string
     {
-        return in_array($this->firewallMap->getFirewallConfig($request)?->getName(), $this->firewalls, true);
+        $name = $this->firewallMap->getFirewallConfig($request)?->getName();
+
+        return in_array($name, $this->firewalls, true) ? $name : null;
     }
 
-    private function write(string $type, ?UserInterface $user, ?string $username, ?UserInterface $original = null, ?string $extra = null, bool $success = true, ?string $reason = null): void
+    private function write(string $type, string $firewall, ?UserInterface $user, ?string $username, ?UserInterface $original = null, ?string $reasonKey = null): void
     {
         try {
-            $description = $this->translator->trans('hgabka_logger.' . $type, ['%user%' => $this->clean($username) ?? '?'], 'logger');
-            if (null !== $reason) {
-                $extra = $this->translator->trans($reason, [], 'security');
-            }
+            $reason = null === $reasonKey ? null : $this->translator->trans($reasonKey, [], 'security');
 
-            $this->logger->logAuthentication($type, $description, $user, $this->clean($username), $original, $success, $extra);
+            $this->logger->log($type, $firewall, $user, $username, $original, $reason);
         } catch (Throwable $e) {
             // the log must not prevent the login
             $this->errorLogger->error('The authentication could not be logged.', ['exception' => $e]);
         }
-    }
-
-    /**
-     * The name typed into the login form can be anything.
-     */
-    private function clean(?string $username): ?string
-    {
-        return null === $username ? null : mb_substr(mb_scrub($username, 'UTF-8'), 0, 150);
     }
 }

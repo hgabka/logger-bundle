@@ -64,12 +64,13 @@ hgabka_logger:
         translation_domain: logger
         log_request_data: true         # false: a POST és a request attribútumok nem kerülnek a sorokba (kisebb tábla)
     login_log:
-        enabled: false                 # belépések, sikertelen belépések, kilépések, megszemélyesítések a műveletnaplóban
+        enabled: false                 # belépések, sikertelen belépések, kilépések, megszemélyesítések külön naplóban
         firewalls: [admin]
     restricted_roles: [ROLE_SUPER_ADMIN]  # az ilyen szerepű felhasználók naplósorait csak az látja, akinek megvan a szerep
     retention:                         # megőrzés napokban a hgabka:logger:purge számára; ~ (alapérték): nincs törlés
         action: ~
         column: ~
+        login: ~
         exception: ~
 ```
 
@@ -110,11 +111,11 @@ A `$type` és a paraméterek a `logger` fordítási doménen keresztül kerülne
 
 ### Belépések
 
-`login_log.enabled: true` esetén a `firewalls` alatt felsorolt tűzfalak belépései, sikertelen belépései, kilépései és megszemélyesítései a műveletnaplóba kerülnek (`security.*` típussal). Bármilyen `UserInterface` user osztállyal működik; a `user_id` csak szám azonosítónál töltődik. A kérés adatai (jelszó) nem mentődnek. Sikertelen belépésnél a begépelt felhasználónév kerül a sorba (ha valaki oda a jelszavát írta, az is). Az `action_logger.enabled` itt is érvényes (alapból csak `prod`).
+`login_log.enabled: true` esetén a `firewalls` alatt felsorolt tűzfalak belépései, sikertelen belépései, kilépései és megszemélyesítései külön naplóba kerülnek (`LogLogin`, `hg_logger_log_login` tábla), nem a műveletek közé. `admin.enabled` mellett saját admin listája van (**Belépések**, `/admin/log/logins/list`), saját jogosultsággal (`hgabka_logger.admin.log_login`). Bármilyen `UserInterface` user osztállyal működik; a `user_id` csak szám azonosítónál töltődik. A kérés adatai (jelszó) nem mentődnek. Sikertelen belépésnél a begépelt felhasználónév kerül a sorba (ha valaki oda a jelszavát írta, az is). A kapcsolója csak a `login_log.enabled`: minden környezetben ír. Megőrzés: `retention.login`.
 
 ### Korlátozott láthatóság
 
-A `restricted_roles` egyik szerepével (örökölttel is) rendelkező felhasználó művelet- és mezőváltozás-napló sorai a `restricted_role` oszlopban megkapják a szerepet, és az admin listákban, ill. az adatlapon csak az látja őket, akinek megvan. Ha több is illik, a listában előrébb álló számít, ezért a legerősebb legyen elöl. A jelölés íráskor történik, a régebbi sorok mindenkinek látszanak. A rekord előzményeiből a rejtett sorok hiányoznak. Üres lista: nincs jelölés.
+A `restricted_roles` egyik szerepével (örökölttel is) rendelkező felhasználó művelet-, mezőváltozás- és belépés-napló sorai a `restricted_role` oszlopban megkapják a szerepet, és az admin listákban, ill. az adatlapon csak az látja őket, akinek megvan. Ha több is illik, a listában előrébb álló számít, ezért a legerősebb legyen elöl. A jelölés íráskor történik, a régebbi sorok mindenkinek látszanak. A rekord előzményeiből a rejtett sorok hiányoznak. Üres lista: nincs jelölés.
 
 ### Mezőváltozások
 
@@ -178,6 +179,7 @@ hgabka_logger:
 |---|---|---|
 | `LogAction` | `hg_logger_log_action` | akció-napló |
 | `LogColumn` | `hg_logger_log_column` | mezőváltozás-napló |
+| `LogLogin` | `hg_logger_log_login` | belépés-napló |
 | `Notify` / `NotifyCall` | `hg_logger_notify` / `_call` | kivételek és előfordulásaik |
 
 ## Tesztek
@@ -196,6 +198,10 @@ MIT, lásd: [LICENSE](LICENSE).
 ## Frissítés: belépés-napló
 
 Új `restricted_role` oszlop a `hg_logger_log_action` és a `hg_logger_log_column` táblában: a frissítés után migráció kell.
+
+## 8.14.0: külön belépés-napló
+
+A 8.13.0 a belépéseket még a műveletnaplóba írta; mostantól a `hg_logger_log_login` táblába kerülnek. Frissítés után migráció kell.
 
 ## 8.2.0: `\DateTimeImmutable` (nem visszafelé kompatibilis)
 

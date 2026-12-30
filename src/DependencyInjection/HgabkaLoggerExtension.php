@@ -5,12 +5,15 @@ namespace Hgabka\LoggerBundle\DependencyInjection;
 use Exception;
 use Hgabka\LoggerBundle\Admin\LogActionAdmin;
 use Hgabka\LoggerBundle\Admin\LogColumnAdmin;
+use Hgabka\LoggerBundle\Admin\LogLoginAdmin;
 use Hgabka\LoggerBundle\Entity\LogAction;
 use Hgabka\LoggerBundle\Entity\LogColumn;
+use Hgabka\LoggerBundle\Entity\LogLogin;
 use Hgabka\LoggerBundle\EventListener\LoginLogSubscriber;
 use Hgabka\LoggerBundle\Helper\ExceptionNotifier;
 use Hgabka\LoggerBundle\Helper\LogPurger;
 use Hgabka\LoggerBundle\Helper\RoleRestriction;
+use Hgabka\LoggerBundle\Logger\LoginLogger;
 use Sonata\AdminBundle\Admin\AbstractAdmin;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -57,9 +60,11 @@ class HgabkaLoggerExtension extends Extension
         $container->getDefinition(RoleRestriction::class)->replaceArgument(2, array_values($config['restricted_roles']));
 
         if ($config['login_log']['enabled']) {
+            $container->register(LoginLogger::class, LoginLogger::class)
+                ->setArguments([new Reference('doctrine'), new Reference('request_stack'), new Reference(RoleRestriction::class)]);
             $container->register(LoginLogSubscriber::class, LoginLogSubscriber::class)
                 ->setArguments([
-                    new Reference('hgabka_logger.action_logger'),
+                    new Reference(LoginLogger::class),
                     new Reference('translator'),
                     new Reference('security.token_storage'),
                     new Reference('security.firewall.map'),
@@ -70,7 +75,7 @@ class HgabkaLoggerExtension extends Extension
         }
 
         if ($config['admin']['enabled']) {
-            $this->registerAdmins($container);
+            $this->registerAdmins($container, $config['login_log']['enabled']);
         }
 
         $container->getDefinition(LogPurger::class)->replaceArgument(1, $config['retention']);
@@ -82,16 +87,21 @@ class HgabkaLoggerExtension extends Extension
     /**
      * @throws LogicException
      */
-    private function registerAdmins(ContainerBuilder $container): void
+    private function registerAdmins(ContainerBuilder $container, bool $loginLog): void
     {
         if (!class_exists(AbstractAdmin::class)) {
             throw new LogicException('hgabka_logger.admin needs sonata-project/doctrine-orm-admin-bundle.');
         }
 
-        foreach ([
+        $admins = [
             'hgabka_logger.admin.log_column' => [LogColumnAdmin::class, LogColumn::class, 'hgabka_logger.admin.column.label', 'fa fa-history'],
             'hgabka_logger.admin.log_action' => [LogActionAdmin::class, LogAction::class, 'hgabka_logger.admin.action.label', 'fa fa-list-alt'],
-        ] as $id => [$class, $model, $label, $icon]) {
+        ];
+        if ($loginLog) {
+            $admins['hgabka_logger.admin.log_login'] = [LogLoginAdmin::class, LogLogin::class, 'hgabka_logger.admin.login.label', 'fa fa-sign-in-alt'];
+        }
+
+        foreach ($admins as $id => [$class, $model, $label, $icon]) {
             $container->register($id, $class)
                 ->setPublic(true)
                 ->setAutowired(true)

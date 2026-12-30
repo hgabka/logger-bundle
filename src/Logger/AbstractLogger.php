@@ -168,16 +168,6 @@ class AbstractLogger
     }
 
     /**
-     * The id for the integer column of the log; null for a user with another kind of id.
-     */
-    protected function getNumericId(?UserInterface $user): ?int
-    {
-        $id = $this->getUserId($user);
-
-        return is_numeric($id) ? (int) $id : null;
-    }
-
-    /**
      * The id of the user entity (the user interface itself has none: a user without an id method has no id in the log).
      */
     private function getUserId(?UserInterface $user): int|string|null

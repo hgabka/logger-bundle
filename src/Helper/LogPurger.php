@@ -7,6 +7,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use Hgabka\LoggerBundle\Entity\LogAction;
 use Hgabka\LoggerBundle\Entity\LogColumn;
+use Hgabka\LoggerBundle\Entity\LogLogin;
 use Hgabka\LoggerBundle\Entity\Notify;
 use Hgabka\LoggerBundle\Entity\NotifyCall;
 use LogicException;
@@ -19,7 +20,7 @@ use function count;
 class LogPurger
 {
     /**
-     * @param array{action?: null|int, column?: null|int, exception?: null|int} $retention days; a missing or null one is kept forever
+     * @param array{action?: null|int, column?: null|int, login?: null|int, exception?: null|int} $retention days; a missing or null one is kept forever
      */
     public function __construct(
         private readonly ManagerRegistry $doctrine,
@@ -47,6 +48,10 @@ class LogPurger
 
         if ($days = $this->retention['action'] ?? null) {
             $result['action'] = $this->purgeClass(LogAction::class, 'e.createdAt < :before', $this->before($now, $days), $dryRun);
+        }
+
+        if ($days = $this->retention['login'] ?? null) {
+            $result['login'] = $this->purgeClass(LogLogin::class, 'e.createdAt < :before', $this->before($now, $days), $dryRun);
         }
 
         if ($days = $this->retention['column'] ?? null) {

@@ -2,3 +2,4 @@
 hgabka_logger:
     cron:
         purge: A naplótáblák régi sorainak törlése
+    link_log_login_list: Belépések
