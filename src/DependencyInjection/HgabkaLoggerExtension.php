@@ -7,14 +7,17 @@ use Hgabka\LoggerBundle\Admin\LogActionAdmin;
 use Hgabka\LoggerBundle\Admin\LogColumnAdmin;
 use Hgabka\LoggerBundle\Entity\LogAction;
 use Hgabka\LoggerBundle\Entity\LogColumn;
+use Hgabka\LoggerBundle\EventListener\LoginLogSubscriber;
 use Hgabka\LoggerBundle\Helper\ExceptionNotifier;
 use Hgabka\LoggerBundle\Helper\LogPurger;
+use Hgabka\LoggerBundle\Helper\RoleRestriction;
 use Sonata\AdminBundle\Admin\AbstractAdmin;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Exception\LogicException;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Loader;
+use Symfony\Component\DependencyInjection\Reference;
 
 /**
  * This is the class that loads and manages your bundle configuration.
@@ -50,6 +53,21 @@ class HgabkaLoggerExtension extends Extension
         $actionLoggerDefinition->replaceArgument(7, $config['action_logger']['translation_domain']);
         $actionLoggerDefinition->replaceArgument(8, $config['action_logger']['enabled']);
         $actionLoggerDefinition->replaceArgument(9, $config['action_logger']['log_request_data']);
+
+        $container->getDefinition(RoleRestriction::class)->replaceArgument(2, array_values($config['restricted_roles']));
+
+        if ($config['login_log']['enabled']) {
+            $container->register(LoginLogSubscriber::class, LoginLogSubscriber::class)
+                ->setArguments([
+                    new Reference('hgabka_logger.action_logger'),
+                    new Reference('translator'),
+                    new Reference('security.token_storage'),
+                    new Reference('security.firewall.map'),
+                    new Reference('logger'),
+                    array_values($config['login_log']['firewalls']),
+                ])
+                ->addTag('kernel.event_subscriber');
+        }
 
         if ($config['admin']['enabled']) {
             $this->registerAdmins($container);

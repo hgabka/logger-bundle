@@ -8,6 +8,7 @@ use Doctrine\Bundle\DoctrineBundle\Registry;
 use Doctrine\ORM\EntityManager;
 use Hgabka\LoggerBundle\Entity\LogColumn;
 use Hgabka\LoggerBundle\Helper\LoggableEntityInterface;
+use Hgabka\LoggerBundle\Helper\RoleRestriction;
 use Hgabka\LoggerBundle\Logger\ColumnLogger;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -18,6 +19,8 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Component\Security\Core\Role\RoleHierarchy;
+use Symfony\Component\Security\Core\User\InMemoryUser;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -124,6 +127,16 @@ class ColumnLoggerTest extends TestCase
         $this->assertSame(7, $log->getUserId());
         $this->assertSame($user::class, $log->getUserClass());
         $this->assertNull($log->getOriginalUserClass());
+    }
+
+    public function testTheRowOfARestrictedUserIsMarked(): void
+    {
+        $tokenStorage = new TokenStorage();
+        $tokenStorage->setToken(new UsernamePasswordToken(new InMemoryUser('king', null, ['ROLE_KING']), 'main', ['ROLE_KING']));
+        $logger = $this->logger('always', true, $this->requestStack(), $tokenStorage);
+        $logger->setRoleRestriction(new RoleRestriction(new RoleHierarchy([]), $tokenStorage, ['ROLE_KING']));
+
+        $this->assertSame('ROLE_KING', $this->fill($logger)->getRestrictedRole());
     }
 
     private function logger(string $enabled = 'always', bool $logRequestData = true, ?RequestStack $requestStack = null, ?TokenStorage $tokenStorage = null): ColumnLogger

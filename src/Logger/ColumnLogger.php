@@ -10,6 +10,8 @@ use Gedmo\Exception\UnsupportedObjectManagerException;
 use Gedmo\Tool\Wrapper\AbstractWrapper;
 use Hgabka\LoggerBundle\Entity\LogColumn;
 use Hgabka\LoggerBundle\Helper\LoggableEntityInterface;
+use Hgabka\LoggerBundle\Helper\RoleRestriction;
+use Hgabka\LoggerBundle\Helper\SensitiveDataMasker;
 use Hgabka\LoggerBundle\Helper\TextTruncator;
 use InvalidArgumentException;
 use ReflectionClass;
@@ -32,6 +34,8 @@ class ColumnLogger extends AbstractLogger
     public const string MOD_TYPE_UPDATE = 'UPDATE';
     public const string MOD_TYPE_DELETE = 'DELETE';
 
+    private ?RoleRestriction $roleRestriction = null;
+
     /**
      * ColumnLogger constructor.
      */
@@ -47,6 +51,11 @@ class ColumnLogger extends AbstractLogger
         protected string $enabled,
         protected bool $logRequestData = true,
     ) {
+    }
+
+    public function setRoleRestriction(RoleRestriction $roleRestriction): void
+    {
+        $this->roleRestriction = $roleRestriction;
     }
 
     /**
@@ -188,8 +197,9 @@ class ColumnLogger extends AbstractLogger
 
         $log
             ->setIdent($this->ident)
-            ->setPost($request && $this->logRequestData ? TextTruncator::truncate(json_encode($request->request->all())) : null)
-            ->setRequestAttributes($request && $this->logRequestData ? TextTruncator::truncate(json_encode($request->attributes->all())) : null)
+            ->setRestrictedRole($this->roleRestriction?->getRoleFor($context[static::OPT_USER_OBJECT], $context[static::OPT_ORIGINAL_USER_OBJECT]))
+            ->setPost($request && $this->logRequestData ? TextTruncator::truncate(json_encode(SensitiveDataMasker::mask($request->request->all()))) : null)
+            ->setRequestAttributes($request && $this->logRequestData ? TextTruncator::truncate(json_encode(SensitiveDataMasker::mask($request->attributes->all()))) : null)
             ->setMethod($request ? ($request->getMethod() . ' (' . $request->getRealMethod() . ')') : null)
             ->setClientIp($context[static::OPT_IP])
             ->setController($context[static::OPT_ACTION])

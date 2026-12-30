@@ -2,6 +2,12 @@ hgabka_logger:
     log_value:
         yes: yes
         no: no
+    security:
+        login: 'Login: %user%'
+        login_failure: 'Failed login: %user%'
+        logout: 'Logout: %user%'
+        switch_user: 'Impersonating: %user%'
+        exit_user: 'Impersonation ended: %user%'
     admin:
         group: Log
         column:

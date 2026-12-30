@@ -2,6 +2,12 @@ hgabka_logger:
     log_value:
         yes: Igen
         no: Nem
+    security:
+        login: 'Belépés: %user%'
+        login_failure: 'Sikertelen belépés: %user%'
+        logout: 'Kilépés: %user%'
+        switch_user: 'Megszemélyesítés: %user%'
+        exit_user: 'Megszemélyesítés vége: %user%'
     admin:
         group: Napló
         column:

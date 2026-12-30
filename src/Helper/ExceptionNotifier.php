@@ -153,14 +153,14 @@ class ExceptionNotifier
         $sfNotify->setRedirectUrl(TextTruncator::scrub(@$_SERVER['REDIRECT_URL'] ? $_SERVER['REDIRECT_URL'] : ''));
         $sfNotify->setRequestUri(TextTruncator::scrub(@$_SERVER['REQUEST_URI'] ? $_SERVER['REQUEST_URI'] : ''));
         $sfNotify->setServerName(TextTruncator::scrub($this->hgabkaUtils->getHost()));
-        $sfNotify->setPost(TextTruncator::truncate(TextTruncator::json(@$_POST)));
-        $sfNotify->setParams(TextTruncator::truncate(TextTruncator::json($_GET)));
+        $sfNotify->setPost(TextTruncator::truncate(TextTruncator::json(SensitiveDataMasker::mask($_POST))));
+        $sfNotify->setParams(TextTruncator::truncate(TextTruncator::json(SensitiveDataMasker::mask($_GET))));
         $sfNotify->setCode($exception->getCode());
         $sfNotify->setLine($exception->getLine());
         $sfNotify->setFile(TextTruncator::scrub($exception->getFile()));
         $hash = $this->getHash($sfNotify);
         $sfNotify->setHash($hash);
-        $sfNotify->setRequest(TextTruncator::truncate(TextTruncator::json(@$_REQUEST)));
+        $sfNotify->setRequest(TextTruncator::truncate(TextTruncator::json(SensitiveDataMasker::mask($_REQUEST))));
 
         $old = $this->doctrine->getRepository(Notify::class)->findOneBy(['hash' => $hash]);
 
@@ -333,7 +333,7 @@ class ExceptionNotifier
         } else {
             $pars = $_REQUEST;
         }
-        $body .= ('<br>Paraméterek:<br>' . var_export($pars, true));
+        $body .= ('<br>Paraméterek:<br>' . var_export(SensitiveDataMasker::mask($pars), true));
 
         if (!empty($this->config['mails']['dump_server'])) {
             $body .= '<br>SERVER:<br>' . var_export(@$_SERVER, true);

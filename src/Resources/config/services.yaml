@@ -27,10 +27,17 @@ services:
     hgabka_logger.column_logger:
         class: Hgabka\LoggerBundle\Logger\ColumnLogger
         arguments: ["@doctrine", "@security.token_storage", "@translator", "@request_stack", '@security.authorization_checker',"%kernel.debug%", '','', '', true]
+        calls:
+            - [setRoleRestriction, ['@Hgabka\LoggerBundle\Helper\RoleRestriction']]
+
+    Hgabka\LoggerBundle\Helper\RoleRestriction:
+        arguments: ['@security.role_hierarchy', '@security.token_storage', []]
 
     hgabka_logger.action_logger:
         class: Hgabka\LoggerBundle\Logger\ActionLogger
         arguments: ["@doctrine", "@security.token_storage", "@translator", "@request_stack", '@security.authorization_checker',"%kernel.debug%", '', '', '', true]
+        calls:
+            - [setRoleRestriction, ['@Hgabka\LoggerBundle\Helper\RoleRestriction']]
 
     hgabka_logger.column_log_listener:
         class: Hgabka\LoggerBundle\EventListener\ColumnLogListener

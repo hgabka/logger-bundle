@@ -3,18 +3,24 @@
 namespace Hgabka\LoggerBundle\Admin;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Hgabka\LoggerBundle\Entity\LogAction;
+use Hgabka\LoggerBundle\Entity\LogColumn;
 use Hgabka\LoggerBundle\Helper\LoggableEntityInterface;
+use Hgabka\LoggerBundle\Helper\RoleRestriction;
 use IntlDateFormatter;
 use Override;
 use Sonata\AdminBundle\Admin\AbstractAdmin;
 use Sonata\AdminBundle\Datagrid\DatagridInterface;
 use Sonata\AdminBundle\Datagrid\DatagridMapper;
+use Sonata\AdminBundle\Datagrid\ProxyQueryInterface;
 use Sonata\AdminBundle\Route\RouteCollectionInterface;
+use Sonata\DoctrineORMAdminBundle\Datagrid\ProxyQueryInterface as ORMProxyQueryInterface;
 use Sonata\DoctrineORMAdminBundle\Filter\ChoiceFilter;
 use Sonata\DoctrineORMAdminBundle\Filter\DateRangeFilter;
 use Sonata\DoctrineORMAdminBundle\Filter\StringFilter;
 use Sonata\Form\Type\DateRangePickerType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Contracts\Service\Attribute\Required;
 
 /**
@@ -28,6 +34,14 @@ use Symfony\Contracts\Service\Attribute\Required;
 abstract class AbstractLogAdmin extends AbstractAdmin
 {
     private EntityManagerInterface $entityManager;
+
+    private RoleRestriction $roleRestriction;
+
+    #[Required]
+    public function setRoleRestriction(RoleRestriction $roleRestriction): void
+    {
+        $this->roleRestriction = $roleRestriction;
+    }
 
     #[Required]
     public function setEntityManager(EntityManagerInterface $entityManager): void
@@ -49,6 +63,37 @@ abstract class AbstractLogAdmin extends AbstractAdmin
      * The field of the list showing the time of the row.
      */
     abstract protected function getTimeField(): string;
+
+    #[Override]
+    protected function configureQuery(ProxyQueryInterface $query): ProxyQueryInterface
+    {
+        $query = parent::configureQuery($query);
+        assert($query instanceof ORMProxyQueryInterface);
+        $alias = $query->getQueryBuilder()->getRootAliases()[0];
+        $condition = $alias . '.restrictedRole IS NULL';
+        $roles = $this->roleRestriction->getViewerRoles();
+        if ([] !== $roles) {
+            $condition .= ' OR ' . $alias . '.restrictedRole IN (:viewerRoles)';
+            $query->getQueryBuilder()->setParameter('viewerRoles', $roles);
+        }
+        $query->getQueryBuilder()->andWhere($condition);
+
+        return $query;
+    }
+
+    /**
+     * The page of a row does not go through the query of the list.
+     *
+     * @throws AccessDeniedException
+     */
+    #[Override]
+    protected function alterObject(object $object): void
+    {
+        $role = $object instanceof LogAction || $object instanceof LogColumn ? $object->getRestrictedRole() : null;
+        if (null !== $role && !in_array($role, $this->roleRestriction->getViewerRoles(), true)) {
+            throw new AccessDeniedException();
+        }
+    }
 
     #[Override]
     protected function configureRoutes(RouteCollectionInterface $collection): void

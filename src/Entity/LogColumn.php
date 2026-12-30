@@ -95,6 +95,10 @@ class LogColumn
     #[ORM\Column(name: 'note', type: Types::TEXT, nullable: true)]
     protected ?string $note = null;
 
+    /** The role needed to see the row in the admin; null: anybody seeing the log */
+    #[ORM\Column(name: 'restricted_role', type: Types::STRING, length: 100, nullable: true)]
+    protected ?string $restrictedRole = null;
+
     #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE)]
     #[Gedmo\Timestampable(on: 'create')]
     protected ?DateTimeImmutable $createdAt = null;
@@ -102,6 +106,18 @@ class LogColumn
     #[ORM\Column(name: 'updated_at', type: Types::DATETIME_IMMUTABLE)]
     #[Gedmo\Timestampable(on: 'update')]
     protected ?DateTimeImmutable $updatedAt = null;
+
+    public function getRestrictedRole(): ?string
+    {
+        return $this->restrictedRole;
+    }
+
+    public function setRestrictedRole(?string $restrictedRole): self
+    {
+        $this->restrictedRole = $restrictedRole;
+
+        return $this;
+    }
 
     public function getId(): ?int
     {

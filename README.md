@@ -63,6 +63,10 @@ hgabka_logger:
         common_identifier: symfony
         translation_domain: logger
         log_request_data: true         # false: a POST és a request attribútumok nem kerülnek a sorokba (kisebb tábla)
+    login_log:
+        enabled: false                 # belépések, sikertelen belépések, kilépések, megszemélyesítések a műveletnaplóban
+        firewalls: [admin]
+    restricted_roles: [ROLE_SUPER_ADMIN]  # az ilyen szerepű felhasználók naplósorait csak az látja, akinek megvan a szerep
     retention:                         # megőrzés napokban a hgabka:logger:purge számára; ~ (alapérték): nincs törlés
         action: ~
         column: ~
@@ -104,6 +108,14 @@ Egy-egy eseménynél a `LogActionEvent::setLogRequestData(false)` a beállítás
 
 A `$type` és a paraméterek a `logger` fordítási doménen keresztül kerülnek fordításra (`Resources/translations/logger.{hu,en}.yaml`). Ha a trait-et nem kontrollerben használod, a `EventDispatcherInterface`-t a `#[Required]` setter injektálja.
 
+### Belépések
+
+`login_log.enabled: true` esetén a `firewalls` alatt felsorolt tűzfalak belépései, sikertelen belépései, kilépései és megszemélyesítései a műveletnaplóba kerülnek (`security.*` típussal). Bármilyen `UserInterface` user osztállyal működik; a `user_id` csak szám azonosítónál töltődik. A kérés adatai (jelszó) nem mentődnek. Sikertelen belépésnél a begépelt felhasználónév kerül a sorba (ha valaki oda a jelszavát írta, az is). Az `action_logger.enabled` itt is érvényes (alapból csak `prod`).
+
+### Korlátozott láthatóság
+
+A `restricted_roles` egyik szerepével (örökölttel is) rendelkező felhasználó művelet- és mezőváltozás-napló sorai a `restricted_role` oszlopban megkapják a szerepet, és az admin listákban, ill. az adatlapon csak az látja őket, akinek megvan. Ha több is illik, a listában előrébb álló számít, ezért a legerősebb legyen elöl. A jelölés íráskor történik, a régebbi sorok mindenkinek látszanak. A rekord előzményeiből a rejtett sorok hiányoznak. Üres lista: nincs jelölés.
+
 ### Mezőváltozások
 
 ```php
@@ -118,7 +130,7 @@ class Product implements LoggableEntityInterface
 
 A `ColumnLogListener` a Doctrine `onFlush` eseményén fut, és mezőnként egy `LogColumn` sort készít (tábla, osztály, `foreign_id`, régi/új érték, módosítás típusa, user, URL, controller, kliens adatok). Törléskor az entitás teljes adata JSON-ként a `data` mezőbe kerül; beszúrásnál csak az első sorba (nem mezőnként ismételve), módosításnál sehova (a változás az old/new értékben van). Ha `getLogFields()` üres tömb, minden mezőt naplóz, kivéve a `createdAt`/`updatedAt`-et.
 
-A `getNotLogFields()` mezői sem a mezőnkénti sorokba, sem a `data` JSON-ba nem kerülnek be. Ha az entitás `PasswordAuthenticatedUserInterface`, az a mező is kimarad, amelynek az értéke a `getPassword()` eredménye (bármi is a neve). Más titkokat (tokenek, API kulcsok) a `getNotLogFields()`-ben kell felsorolni. A request POST adatát ez nem szűri, abban a jelszó olvashatóan szerepelhet: felhasználót kezelő alkalmazásban `column_logger.log_request_data: false` (és `action_logger.log_request_data: false`) javasolt.
+A `getNotLogFields()` mezői sem a mezőnkénti sorokba, sem a `data` JSON-ba nem kerülnek be. Ha az entitás `PasswordAuthenticatedUserInterface`, az a mező is kimarad, amelynek az értéke a `getPassword()` eredménye (bármi is a neve). Más titkokat (tokenek, API kulcsok) a `getNotLogFields()`-ben kell felsorolni. A mentett request adatokban (POST, attribútumok, a kivételeknél GET is) a titokra utaló nevű mezők (`password`, `token`, `secret`, `api_key` stb.) értéke `***`. Ez név alapján működik: más nevű titkos mezőknél `log_request_data: false` javasolt. Az URL (query string) nincs szűrve.
 
 ## Régi sorok törlése
 
@@ -180,6 +192,10 @@ vendor/bin/phpunit
 ## Licenc
 
 MIT, lásd: [LICENSE](LICENSE).
+
+## Frissítés: belépés-napló
+
+Új `restricted_role` oszlop a `hg_logger_log_action` és a `hg_logger_log_column` táblában: a frissítés után migráció kell.
 
 ## 8.2.0: `\DateTimeImmutable` (nem visszafelé kompatibilis)
 
