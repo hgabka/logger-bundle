@@ -5,10 +5,12 @@ namespace Hgabka\LoggerBundle\DependencyInjection;
 use Exception;
 use Hgabka\LoggerBundle\Admin\LogActionAdmin;
 use Hgabka\LoggerBundle\Admin\LogColumnAdmin;
+use Hgabka\LoggerBundle\Admin\LogExceptionAdmin;
 use Hgabka\LoggerBundle\Admin\LogLoginAdmin;
 use Hgabka\LoggerBundle\Entity\LogAction;
 use Hgabka\LoggerBundle\Entity\LogColumn;
 use Hgabka\LoggerBundle\Entity\LogLogin;
+use Hgabka\LoggerBundle\Entity\Notify;
 use Hgabka\LoggerBundle\EventListener\LoginLogSubscriber;
 use Hgabka\LoggerBundle\Helper\ExceptionNotifier;
 use Hgabka\LoggerBundle\Helper\LogPurger;
@@ -96,6 +98,7 @@ class HgabkaLoggerExtension extends Extension
         $admins = [
             'hgabka_logger.admin.log_column' => [LogColumnAdmin::class, LogColumn::class, 'hgabka_logger.admin.column.label', 'fa fa-history'],
             'hgabka_logger.admin.log_action' => [LogActionAdmin::class, LogAction::class, 'hgabka_logger.admin.action.label', 'fa fa-list-alt'],
+            'hgabka_logger.admin.log_exception' => [LogExceptionAdmin::class, Notify::class, 'hgabka_logger.admin.exception.label', 'fa fa-bug'],
         ];
         if ($loginLog) {
             $admins['hgabka_logger.admin.log_login'] = [LogLoginAdmin::class, LogLogin::class, 'hgabka_logger.admin.login.label', 'fa fa-sign-in-alt'];

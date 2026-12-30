@@ -159,7 +159,7 @@ Ha a `hgabka/cron-bundle` telepítve van, a parancs naponta magától fut (`40 3
 
 ## Admin
 
-A naplók csak olvasható Sonata listái, alapból kikapcsolva:
+A naplók Sonata listái (a kivételek kivételével csak olvashatók), alapból kikapcsolva:
 
 ```yaml
 hgabka_logger:
@@ -169,6 +169,7 @@ hgabka_logger:
 
 - **Mezőváltozások** (`/admin/log/changes/list`) és **Műveletek** (`/admin/log/actions/list`); szűrés felhasználóra, időszakra, entitásra és azonosítóra. Az azonosítóra kattintva a rekord előzményei látszanak, a változás adatlapján az ugyanakkor mentett többi mező is.
 - A POST adat és a request attribútumok nem jelennek meg. A `data` mező igen: a 8.12.0 előtt mentett sorokban jelszó hash is lehet.
+- **Kivételek** (`/admin/log/exceptions/list`, `hgabka_logger.admin.log_exception`): a `Notify` sorok stack trace-szel, a kérés adataival (a titkos mezők kitakarva) és az utolsó előfordulások idejével. A `NotifyCall` `server` adata nem jelenik meg. Itt törölni is lehet (egyenként és csoportosan): ha a hiba újra előjön, újnak számít, és e-mail is megy róla. A `restricted_roles` erre nem vonatkozik.
 - A jogosultságot a Sonata security handlere adja (`hgabka_logger.admin.log_column`, `hgabka_logger.admin.log_action`): role handlerrel a super admin látja, más csak külön jogosultsággal.
 - Nagy táblákhoz: a sorok `id` szerint rendezettek, a lapozó nem számolja meg őket (nincs összdarabszám).
 - A 8.12.0 új indexeket hoz a `hg_logger_log_action` és `hg_logger_log_column` táblákra (`entity_class, foreign_id` és `created_at`): frissítés után migráció kell, nagy táblán ez eltarthat egy ideig.

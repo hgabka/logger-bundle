@@ -1,0 +1,8 @@
+{% extends '@SonataAdmin/CRUD/base_show_field.html.twig' %}
+{% block field %}
+    <ul class="list-unstyled">
+        {% for call in admin.lastCalls(object) %}
+            <li>{{ call.createdAt|format_datetime('long', 'medium') }}</li>
+        {% endfor %}
+    </ul>
+{% endblock %}

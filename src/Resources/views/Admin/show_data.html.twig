@@ -1,0 +1,2 @@
+{% extends '@SonataAdmin/CRUD/base_show_field.html.twig' %}
+{% block field %}{% set data = admin.maskData(value) %}{% if data %}<pre style="white-space: pre-wrap; word-break: break-all;">{{ data }}</pre>{% endif %}{% endblock %}

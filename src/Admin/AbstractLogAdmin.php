@@ -61,6 +61,14 @@ abstract class AbstractLogAdmin extends AbstractAdmin
     }
 
     /**
+     * Whether the rows can be restricted to a role (they have a restrictedRole).
+     */
+    protected function isRestrictable(): bool
+    {
+        return true;
+    }
+
+    /**
      * The field of the list showing the time of the row.
      */
     abstract protected function getTimeField(): string;
@@ -69,6 +77,9 @@ abstract class AbstractLogAdmin extends AbstractAdmin
     protected function configureQuery(ProxyQueryInterface $query): ProxyQueryInterface
     {
         $query = parent::configureQuery($query);
+        if (!$this->isRestrictable()) {
+            return $query;
+        }
         assert($query instanceof ORMProxyQueryInterface);
         $alias = $query->getQueryBuilder()->getRootAliases()[0];
         $condition = $alias . '.restrictedRole IS NULL';

@@ -53,7 +53,7 @@ class ExtensionTest extends TestCase
         $this->assertFalse($this->load()->hasDefinition('hgabka_logger.admin.log_column'));
 
         $container = $this->load(['admin' => ['enabled' => true]]);
-        foreach (['hgabka_logger.admin.log_column', 'hgabka_logger.admin.log_action'] as $id) {
+        foreach (['hgabka_logger.admin.log_column', 'hgabka_logger.admin.log_action', 'hgabka_logger.admin.log_exception'] as $id) {
             $this->assertSame('simple', $container->getDefinition($id)->getTag('sonata.admin')[0]['pager_type']);
         }
     }

@@ -16,7 +16,22 @@ hgabka_logger:
             logout: 'Kilépés'
             switch_user: 'Megszemélyesítés'
             exit_user: 'Megszemélyesítés vége'
+        exception:
+            label: Kivételek
         field:
+            last_time: Utoljára
+            first_time: Először
+            exception: Kivétel
+            message: Üzenet
+            count: Darab
+            code: Kód
+            file: Fájl
+            line: Sor
+            host: Gépnév
+            query: URL paraméterek
+            post: POST adatok
+            calls: Utolsó előfordulások
+            traces: Stack trace
             event: Esemény
             reason: Ok
             firewall: Tűzfal

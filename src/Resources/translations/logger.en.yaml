@@ -16,7 +16,22 @@ hgabka_logger:
             logout: 'Logout'
             switch_user: 'Impersonation'
             exit_user: 'Impersonation ended'
+        exception:
+            label: Exceptions
         field:
+            last_time: Last time
+            first_time: First time
+            exception: Exception
+            message: Message
+            count: Count
+            code: Code
+            file: File
+            line: Line
+            host: Host
+            query: Query parameters
+            post: POST data
+            calls: Last occurrences
+            traces: Stack trace
             event: Event
             reason: Reason
             firewall: Firewall
