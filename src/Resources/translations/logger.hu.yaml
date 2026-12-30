@@ -69,4 +69,6 @@ hgabka_logger:
 breadcrumb:
     link_log_column_list: Mezőváltozások
     link_log_action_list: Műveletek
+    link_log_login_list: Belépések
+    link_notify_list: Kivételek
 

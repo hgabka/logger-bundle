@@ -69,4 +69,6 @@ hgabka_logger:
 breadcrumb:
     link_log_column_list: Field changes
     link_log_action_list: Actions
+    link_log_login_list: Logins
+    link_notify_list: Exceptions
 
