@@ -116,7 +116,8 @@ class HgabkaLoggerExtension extends Extension
                     'icon' => sprintf('<i class="%s"></i>', $icon),
                     'translation_domain' => 'logger',
                     'label_translator_strategy' => 'sonata.admin.label.strategy.underscore',
-                    'pager_type' => 'simple',
+                    // the errors are merged into few rows, which can be counted; the other logs can be huge
+                    'pager_type' => Notify::class === $model ? 'default' : 'simple',
                 ]);
         }
     }
