@@ -143,6 +143,7 @@ hgabka_logger:
     retention:
         action: 365
         column: 180
+        login: 365
         exception: 90
 ```
 
@@ -152,6 +153,7 @@ bin/console hgabka:logger:purge
 ```
 
 - A törlés 1000 soros kötegekben történik, hogy egy nagy tábla se legyen sokáig lefoglalva.
+- A kulcsok a naplókat jelölik: `action` a műveletek, `column` a mezőváltozások, `login` a belépések, `exception` a kivételek. A `login` a `login_log` kikapcsolása után is törli a korábban mentett belépéseket.
 - `exception`: a régi előfordulások (`NotifyCall`) törlődnek, maga a hiba (`Notify`) csak akkor, ha egy előfordulása sem maradt. Ha később újra előjön, új hibának számít (levelet is küld).
 - A fájlba írt naplókat nem érinti.
 - A MySQL a törölt sorok helyét a táblán belül újrahasznosítja, a tábla fájlja magától nem lesz kisebb (ahhoz `OPTIMIZE TABLE` kell).
