@@ -1,10 +1,11 @@
 # hgabka/logger-bundle
 
-Háromféle naplózás Symfony alkalmazásokhoz, adatbázisba (Doctrine) és/vagy fájlba:
+Négyféle naplózás Symfony alkalmazásokhoz, adatbázisba (Doctrine) és/vagy fájlba:
 
 1. **Kivétel-naplózás és email értesítés** – a nem kezelt kivételeket menti, és (opcionálisan) emailt küld róluk; az ismétlődő hibákat hash alapján összevonja és számolja.
 2. **Akció-naplózás** – felhasználói műveletek (pl. „rendelés módosítva”) rögzítése a kontrollerekből.
 3. **Oszlop-naplózás** – a `LoggableEntityInterface`-t megvalósító entitások mezőinek változása (régi/új érték) minden insert/update/delete esetén.
+4. **Belépés-naplózás** – a beállított tűzfalak belépései, sikertelen belépései, kilépései és megszemélyesítései, külön táblában és admin listában (`login_log`, alapból kikapcsolva; lásd [Belépések](#belépések)).
 
 ## Telepítés
 
@@ -169,9 +170,10 @@ hgabka_logger:
 
 - **Mezőváltozások** (`/admin/log/changes/list`) és **Műveletek** (`/admin/log/actions/list`); szűrés felhasználóra, időszakra, entitásra és azonosítóra. Az azonosítóra kattintva a rekord előzményei látszanak, a változás adatlapján az ugyanakkor mentett többi mező is.
 - A POST adat és a request attribútumok nem jelennek meg. A `data` mező igen: a 8.12.0 előtt mentett sorokban jelszó hash is lehet.
+- **Belépések** (`/admin/log/logins/list`, `hgabka_logger.admin.log_login`): csak `login_log.enabled` mellett; időpont, felhasználó, esemény, siker, IP (több figyelt tűzfalnál tűzfal is), ezekre szűréssel; az adatlapon a hiba oka és a böngésző is.
 - **Kivételek** (`/admin/log/exceptions/list`, `hgabka_logger.admin.log_exception`): a `Notify` sorok stack trace-szel, a kérés adataival (a titkos mezők kitakarva) és az utolsó előfordulások idejével. A `NotifyCall` `server` adata nem jelenik meg. Itt törölni is lehet (egyenként és csoportosan): ha a hiba újra előjön, újnak számít, és e-mail is megy róla. A `restricted_roles` erre nem vonatkozik.
-- A jogosultságot a Sonata security handlere adja (`hgabka_logger.admin.log_column`, `hgabka_logger.admin.log_action`): role handlerrel a super admin látja, más csak külön jogosultsággal.
-- Nagy táblákhoz: a sorok `id` szerint rendezettek, a lapozó nem számolja meg őket (nincs összdarabszám).
+- A jogosultságot a Sonata security handlere adja (`hgabka_logger.admin.log_column`, `log_action`, `log_login`, `log_exception`): role handlerrel a super admin látja, más csak külön jogosultsággal.
+- Nagy táblákhoz: a sorok `id` szerint rendezettek, a lapozó nem számolja meg őket (nincs összdarabszám; a kivételek listáján van).
 - A 8.12.0 új indexeket hoz a `hg_logger_log_action` és `hg_logger_log_column` táblákra (`entity_class, foreign_id` és `created_at`): frissítés után migráció kell, nagy táblán ez eltarthat egy ideig.
 
 ## Entitások
@@ -196,7 +198,7 @@ vendor/bin/phpunit
 
 MIT, lásd: [LICENSE](LICENSE).
 
-## Frissítés: belépés-napló
+## 8.13.0: belépés-napló, korlátozott sorok
 
 Új `restricted_role` oszlop a `hg_logger_log_action` és a `hg_logger_log_column` táblában: a frissítés után migráció kell.
 
