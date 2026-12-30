@@ -78,6 +78,10 @@ class HgabkaLoggerExtension extends Extension
 
         if ($config['admin']['enabled']) {
             $this->registerAdmins($container, $config['login_log']['enabled']);
+            if ($config['login_log']['enabled']) {
+                $container->getDefinition('hgabka_logger.admin.log_login')
+                    ->addMethodCall('setFirewalls', [array_values($config['login_log']['firewalls'])]);
+            }
         }
 
         $container->getDefinition(LogPurger::class)->replaceArgument(1, $config['retention']);

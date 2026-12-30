@@ -13,6 +13,8 @@ use Sonata\DoctrineORMAdminBundle\Filter\ChoiceFilter;
 use Sonata\DoctrineORMAdminBundle\Filter\StringFilter;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 
+use function count;
+
 /**
  * Who logged in and out, and whose login failed.
  *
@@ -20,6 +22,17 @@ use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
  */
 class LogLoginAdmin extends AbstractLogAdmin
 {
+    /** @var list<string> the firewalls whose logins are logged */
+    private array $firewalls = [];
+
+    /**
+     * @param list<string> $firewalls
+     */
+    public function setFirewalls(array $firewalls): void
+    {
+        $this->firewalls = $firewalls;
+    }
+
     #[Override]
     public function toString(object $object): string
     {
@@ -43,6 +56,12 @@ class LogLoginAdmin extends AbstractLogAdmin
             ->add('username', null, ['label' => 'hgabka_logger.admin.field.user', 'sortable' => false])
             ->add('event', 'choice', ['label' => 'hgabka_logger.admin.field.event', 'sortable' => false, 'choices' => $this->getEventLabels(), 'choice_translation_domain' => 'logger'])
             ->add('success', 'boolean', ['label' => 'hgabka_logger.admin.field.success', 'sortable' => false])
+        ;
+        // with one firewall it would be the same in every row
+        if (count($this->firewalls) > 1) {
+            $list->add('firewall', null, ['label' => 'hgabka_logger.admin.field.firewall', 'sortable' => false]);
+        }
+        $list
             ->add('clientIp', null, ['label' => 'hgabka_logger.admin.field.ip', 'sortable' => false])
             ->add(ListMapper::NAME_ACTIONS, null, ['label' => 'hgabka_logger.admin.field.actions', 'actions' => ['show' => []]])
         ;
@@ -71,6 +90,14 @@ class LogLoginAdmin extends AbstractLogAdmin
             ->add('success', BooleanFilter::class, ['label' => 'hgabka_logger.admin.field.success'])
             ->add('clientIp', StringFilter::class, ['label' => 'hgabka_logger.admin.field.ip'])
         ;
+
+        if (count($this->firewalls) > 1) {
+            $filter->add('firewall', ChoiceFilter::class, [
+                'label' => 'hgabka_logger.admin.field.firewall',
+                'field_type' => ChoiceType::class,
+                'field_options' => ['choices' => array_combine($this->firewalls, $this->firewalls), 'choice_translation_domain' => false],
+            ]);
+        }
     }
 
     /**

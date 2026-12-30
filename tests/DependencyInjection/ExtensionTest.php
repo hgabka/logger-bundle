@@ -58,6 +58,13 @@ class ExtensionTest extends TestCase
         }
     }
 
+    public function testTheLoginAdminKnowsTheFirewalls(): void
+    {
+        $container = $this->load(['admin' => ['enabled' => true], 'login_log' => ['enabled' => true, 'firewalls' => ['admin', 'main']]]);
+
+        $this->assertSame([['setFirewalls', [['admin', 'main']]]], $container->getDefinition('hgabka_logger.admin.log_login')->getMethodCalls());
+    }
+
     public function testThePurgeCommandIsAutoconfigured(): void
     {
         // the tag with the name comes from #[AsCommand]; a bare console.command tag made hgabka/cron-bundle skip the job
