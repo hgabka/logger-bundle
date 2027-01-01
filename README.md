@@ -271,6 +271,10 @@ A 8.13.0 a belépéseket még a műveletnaplóba írta; mostantól a `hg_logger_
 
 - Az időzített feladat rövid, fordítható címet kapott, ezt mutatja a `hgabka/cron-bundle` adminja a parancsnév helyett. A `hgabka/utils-bundle` 8.23 vagy újabb kell.
 
+## 8.16.0
+
+- A mentett kivétel naplósorának azonosítója bekerül a kérés attribútumai közé (`ExceptionNotifier::LOG_ID_ATTRIBUTE`), így egy értesítés linkelhet rá (hgabka/notification-bundle 8.3-tól).
+
 ## Licenc
 
 MIT, lásd: [LICENSE](LICENSE).

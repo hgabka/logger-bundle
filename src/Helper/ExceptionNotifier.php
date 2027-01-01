@@ -31,6 +31,9 @@ use function is_object;
 
 class ExceptionNotifier
 {
+    /** the attribute of the request holding the id of the log row of its exception */
+    public const string LOG_ID_ATTRIBUTE = '_hg_exception_log_id';
+
     /** @var null|array<string, mixed> */
     protected ?array $config = null;
 
@@ -187,6 +190,9 @@ class ExceptionNotifier
 
             $em->persist($sfNotifyCall);
             $em->flush();
+
+            // for the ones listening after this, e.g. a notification linking to the row
+            $this->requestStack->getCurrentRequest()?->attributes->set(self::LOG_ID_ATTRIBUTE, $sfNotify->getId());
         }
     }
 
