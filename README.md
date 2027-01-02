@@ -196,6 +196,76 @@ composer install
 vendor/bin/phpunit
 ```
 
+## 8.16.0
+
+- A mentett kivétel naplósorának azonosítója bekerül a kérés attribútumai közé (`ExceptionNotifier::LOG_ID_ATTRIBUTE`), így egy értesítés linkelhet rá (hgabka/notification-bundle 8.3-tól).
+
+## 8.15.5
+
+- Az időzített feladat rövid, fordítható címet kapott, ezt mutatja a `hgabka/cron-bundle` adminja a parancsnév helyett. A `hgabka/utils-bundle` 8.23 vagy újabb kell.
+
+## 8.15.4
+
+- Javítás: az akció- és oszlopnapló 500-as hibát adott, ha az útvonal controllerét tömbként (`[Osztály::class, 'metódus']`) adták meg.
+
+## 8.15.0: kivétel-lista az adminban
+
+- **Kivételek** lista (`admin.enabled`), törléssel; migráció nem kell.
+- 8.15.1: a belépés- és a kivétel-lista breadcrumb fordításai; 8.15.2: a kivétel-lista pontos darabszámot ír; 8.15.3: tűzfal oszlop és szűrő a belépés-naplóban, ha több tűzfal van.
+
+## 8.14.0: külön belépés-napló
+
+A 8.13.0 a belépéseket még a műveletnaplóba írta; mostantól a `hg_logger_log_login` táblába kerülnek. Frissítés után migráció kell.
+
+## 8.13.0: belépés-napló, korlátozott sorok
+
+Új `restricted_role` oszlop a `hg_logger_log_action` és a `hg_logger_log_column` táblában: a frissítés után migráció kell.
+
+## 8.12.0: napló admin, régi sorok törlése
+
+- A naplók csak olvasható Sonata listái (`admin.enabled`), `retention` és `hgabka:logger:purge`; a jelszó hash kimarad a mezőváltozás-napló `data` mezőjéből.
+- Új indexek a `hg_logger_log_action` és `hg_logger_log_column` táblákon: a frissítés után migráció kell.
+
+## 8.11.0
+
+- Új: `ExceptionNotifier::sendWarningMail()` negyedik paramétere, `$recipients`: a levelet a beállított címzettek helyett (egy üres tömb vagy `null` esetén azok mellett nem, azok helyett) a megadott címekre küldi. A `hgabka/cron-bundle` használja, hogy a feladatok hibáiról külön címzetteknek is szólhasson.
+
+## 8.10.0
+
+- Kódkarbantartás: PHPStan 5-7. szint hibamentes, importok, `new` zárójelek nélkül.
+
+## 8.9.4
+
+- Típusos esemény- és logger-szignatúrák (a prioritás a Monolog szintneve), a Monolog `Level` az elavult `Logger` konstansok helyett az `ActionLogger`-ben.
+- Javítások: `update()` a tömb extra paramétereket JSON-ként menti (eddig TypeError volt), a naplózott felhasználónak nem kell `getId()` metódus, `flush()` az eltávolított entitás argumentum nélkül, a `ColumnLogger` ciklusváltozója nem árnyékolja a forrását, az `ExceptionNotifier` ORM entity managert használ, az `ExceptionLogger` a Monolog loggert kapja.
+- Minimum: `hgabka/utils-bundle` ^8.9.4.
+
+## 8.6.1
+
+- Négy osztály `readonly class` lett.
+
+## 8.6.0: további típusok, hibajavítások
+
+- A `LoggableTrait` a Monolog `Level` enumot használja (a deprecated `Logger::INFO`/`ERROR`/`getLevelName()` helyett); a `logFormErrors` a szintnevet menti (`ERROR`), nem az egész számot.
+- BC: lásd a fentieket; a felülíró metódusok paramétere nem lehet szűkebb a szülőnél.
+
+## 8.5.0: típusos osztálykonstansok és további típusok
+
+- Minden literális értékű osztálykonstans natív típust kapott (`public const string X = ...`, PHP 8.3+).
+- További visszatérési, paraméter- és property-típusok (PHPStan-nal levezetve, a docblockokból és az alapértékekből).
+- BC: ha egy osztály felülír egy típusos konstanst, a típusnak egyeznie vagy szűkebbnek kell lennie; a felülíró metódusok paramétere nem lehet szűkebb a szülőnél.
+
+## 8.4.0: natív típusok a visszatérési értékeken, paramétereken, property-ken
+
+- Újabb natív visszatérési típusok (a kódból, PHPStan-nal levezetve), paramétertípusok (a nem felülírt metódusokon) és property-típusok.
+- BC: ha egy osztály felülír egy ilyen metódust vagy property-t, a deklarációnak kompatibilisnek kell lennie (a property-típusok invariánsak).
+
+## 8.3.0: PHP 8.4 és típusos property-k
+
+- Minimum PHP 8.4.
+- Az osztályok property-i natív típust kaptak (ahol a kód ezt megengedi), a konstruktorban csak értékül adott paraméterek konstruktor-promóciót.
+- BC: ha egy osztály felülír egy ilyen property-t, a felülíró deklarációnak ugyanazt a típust kell viselnie (a PHP property-típusok invariánsak).
+
 ## 8.2.0: `\DateTimeImmutable` (nem visszafelé kompatibilis)
 
 A Doctrine DBAL 4.6 elavultnak jelölte a módosítható `datetime` típust, ezért a mezők `datetime_immutable` típusúak lettek (az SQL oszloptípus ugyanaz, migráció nem kell). A getter `\DateTimeImmutable`-t ad, a setter ilyet vár:
@@ -204,76 +274,6 @@ A Doctrine DBAL 4.6 elavultnak jelölte a módosítható `datetime` típust, ez�
 - `Entity\LogColumn`, `Entity\Notify`, `Entity\NotifyCall`: `getCreatedAt()`/`setCreatedAt()`, `getUpdatedAt()`/`setUpdatedAt()`.
 
 A `hgabka/utils-bundle` minimum verziója `^8.2`.
-
-## 8.3.0: PHP 8.4 és típusos property-k
-
-- Minimum PHP 8.4.
-- Az osztályok property-i natív típust kaptak (ahol a kód ezt megengedi), a konstruktorban csak értékül adott paraméterek konstruktor-promóciót.
-- BC: ha egy osztály felülír egy ilyen property-t, a felülíró deklarációnak ugyanazt a típust kell viselnie (a PHP property-típusok invariánsak).
-
-## 8.4.0: natív típusok a visszatérési értékeken, paramétereken, property-ken
-
-- Újabb natív visszatérési típusok (a kódból, PHPStan-nal levezetve), paramétertípusok (a nem felülírt metódusokon) és property-típusok.
-- BC: ha egy osztály felülír egy ilyen metódust vagy property-t, a deklarációnak kompatibilisnek kell lennie (a property-típusok invariánsak).
-
-## 8.5.0: típusos osztálykonstansok és további típusok
-
-- Minden literális értékű osztálykonstans natív típust kapott (`public const string X = ...`, PHP 8.3+).
-- További visszatérési, paraméter- és property-típusok (PHPStan-nal levezetve, a docblockokból és az alapértékekből).
-- BC: ha egy osztály felülír egy típusos konstanst, a típusnak egyeznie vagy szűkebbnek kell lennie; a felülíró metódusok paramétere nem lehet szűkebb a szülőnél.
-
-## 8.6.0: további típusok, hibajavítások
-
-- A `LoggableTrait` a Monolog `Level` enumot használja (a deprecated `Logger::INFO`/`ERROR`/`getLevelName()` helyett); a `logFormErrors` a szintnevet menti (`ERROR`), nem az egész számot.
-- BC: lásd a fentieket; a felülíró metódusok paramétere nem lehet szűkebb a szülőnél.
-
-## 8.6.1
-
-- Négy osztály `readonly class` lett.
-
-## 8.9.4
-
-- Típusos esemény- és logger-szignatúrák (a prioritás a Monolog szintneve), a Monolog `Level` az elavult `Logger` konstansok helyett az `ActionLogger`-ben.
-- Javítások: `update()` a tömb extra paramétereket JSON-ként menti (eddig TypeError volt), a naplózott felhasználónak nem kell `getId()` metódus, `flush()` az eltávolított entitás argumentum nélkül, a `ColumnLogger` ciklusváltozója nem árnyékolja a forrását, az `ExceptionNotifier` ORM entity managert használ, az `ExceptionLogger` a Monolog loggert kapja.
-- Minimum: `hgabka/utils-bundle` ^8.9.4.
-
-## 8.10.0
-
-- Kódkarbantartás: PHPStan 5-7. szint hibamentes, importok, `new` zárójelek nélkül.
-
-## 8.11.0
-
-- Új: `ExceptionNotifier::sendWarningMail()` negyedik paramétere, `$recipients`: a levelet a beállított címzettek helyett (egy üres tömb vagy `null` esetén azok mellett nem, azok helyett) a megadott címekre küldi. A `hgabka/cron-bundle` használja, hogy a feladatok hibáiról külön címzetteknek is szólhasson.
-
-## 8.12.0: napló admin, régi sorok törlése
-
-- A naplók csak olvasható Sonata listái (`admin.enabled`), `retention` és `hgabka:logger:purge`; a jelszó hash kimarad a mezőváltozás-napló `data` mezőjéből.
-- Új indexek a `hg_logger_log_action` és `hg_logger_log_column` táblákon: a frissítés után migráció kell.
-
-## 8.13.0: belépés-napló, korlátozott sorok
-
-Új `restricted_role` oszlop a `hg_logger_log_action` és a `hg_logger_log_column` táblában: a frissítés után migráció kell.
-
-## 8.14.0: külön belépés-napló
-
-A 8.13.0 a belépéseket még a műveletnaplóba írta; mostantól a `hg_logger_log_login` táblába kerülnek. Frissítés után migráció kell.
-
-## 8.15.0: kivétel-lista az adminban
-
-- **Kivételek** lista (`admin.enabled`), törléssel; migráció nem kell.
-- 8.15.1: a belépés- és a kivétel-lista breadcrumb fordításai; 8.15.2: a kivétel-lista pontos darabszámot ír; 8.15.3: tűzfal oszlop és szűrő a belépés-naplóban, ha több tűzfal van.
-
-## 8.15.4
-
-- Javítás: az akció- és oszlopnapló 500-as hibát adott, ha az útvonal controllerét tömbként (`[Osztály::class, 'metódus']`) adták meg.
-
-## 8.15.5
-
-- Az időzített feladat rövid, fordítható címet kapott, ezt mutatja a `hgabka/cron-bundle` adminja a parancsnév helyett. A `hgabka/utils-bundle` 8.23 vagy újabb kell.
-
-## 8.16.0
-
-- A mentett kivétel naplósorának azonosítója bekerül a kérés attribútumai közé (`ExceptionNotifier::LOG_ID_ATTRIBUTE`), így egy értesítés linkelhet rá (hgabka/notification-bundle 8.3-tól).
 
 ## Licenc
 
